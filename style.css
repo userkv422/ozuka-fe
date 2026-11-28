@@ -1,85 +1,28 @@
-*{box-sizing:border-box;font-family:system-ui,Arial}
-body{margin:0;background:#E8EDD6;color:#123F1B;padding-bottom:130px}
-header{background:#123F1B;color:#E8EDD6;padding:22px 16px;text-align:center}
-header h1{margin:0;font-size:26px}
-header p{color:#BDD3A7}
-.top{max-width:480px;margin:0 auto;padding:14px}
-input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #BDD3A7;background:#fff;margin-bottom:10px;font-size:15px}
-.kat-bar{display:flex;gap:8px;margin-bottom:14px}
-.kat-btn{flex:1;padding:12px 6px;border-radius:14px;border:1px solid #BDD3A7;background:#fff;color:#123F1B;font-weight:bold;font-size:13px}
-.kat-btn.active{background:#123F1B;color:#fff;border-color:#123F1B}
-.card{background:#fff;border-radius:18px;padding:12px;margin-bottom:12px;border:1px solid #BDD3A7}
-.card-top{display:flex;gap:12px;align-items:center}
-.card img{width:76px;height:76px;object-fit:cover;border-radius:14px}
-.label{font-size:12px;font-weight:bold;margin:10px 0 6px;color:#123F1B}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:8px 12px;border-radius:20px;border:1px solid #BDD3A7;background:#E8EDD6;color:#123F1B;font-size:12px;font-weight:bold}
-.chip.active{background:#123F1B;color:#fff;border-color:#123F1B}
-.add{background:#123F1B;color:#fff;border:0;border-radius:10px;padding:12px 14px;font-weight:bold;width:100%;margin-top:12px}
-.cartBar{position:fixed;left:0;right:0;bottom:0;background:#123F1B;color:#E8EDD6;padding:14px}
-.checkout{background:#90AD2E;color:#123F1B;width:100%;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;margin-bottom:8px}
-.printBtn{background:#fff;color:#123F1B;width:100%;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;display:none}
-.printBtn.show{display:block}
-.adminBadge{background:#FFD700;color:#123F1B;font-size:12px;font-weight:bold;padding:6px 12px;border-radius:20px;display:none;margin-top:8px}
-.adminBadge.show{display:inline-block}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
-.overlay.show{display:flex}
-.popup{background:#fff;color:#123F1B;border-radius:20px;padding:24px;text-align:center;max-width:380px;width:100%}
-.popup h2{margin:8px 0}
-.statusBox{background:#E8EDD6;border-radius:12px;padding:12px;text-align:left;font-size:14px;margin:12px 0}
-.btnOk{background:#123F1B;color:#fff;border:0;padding:13px;width:100%;border-radius:12px;font-weight:bold;font-size:15px}
-.orderList{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;border:1px solid #BDD3A7}
-
-.nav-page{
-  display: flex;
-  gap: 8px;
-  margin: 10px 0;
-}
-.nav-btn{
-  flex: 1;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid #BD03A7;
-  background: #fff;
-  font-weight: bold;
-}
-.nav-btn.active{
-  background: #123F1B;
-  color: #fff;
-  border-color: #123F1B;
-}
-#page-stock{
-  background: #fff;
-  border-radius: 16px;
-  padding: 14px;
-  margin-top: 10px;
-  box-shadow: 0 4px 15px rgba(0,0,0,.08);
-}
-
-#page-riwayat{
-  background: #fff;
-  border-radius: 16px;
-  padding: 14px;
-  margin-top: 10px;
-  box-shadow: 0 4px 15px rgba(0,0,0,.08);
-}
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Playfair+Display:wght@800&display=swap');
-
-header h1{
-  font-size: 52px !important;
-  font-family: 'Playfair Display', Montserrat bold black !important;
-  letter-spacing: 3px;
-}
-
-#admin-dot{
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  width: 10px;
-  height: 10px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 50%;
-  z-index: 9999999;
-  cursor: pointer;
-}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{margin:0;background:#f0f2f5;color:#1a1a1a}
+header{background:#123F1B;color:#fff;padding:22px 16px 18px;text-align:center;border-radius:0 0 24px 24px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+header h1{margin:0;font-size:28px;letter-spacing:2px}
+header p{margin:4px 0 0;opacity:.8;font-size:13px}
+#adminBadge{display:none;background:#ffcc00;color:#000;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;margin-top:10px}
+.top{padding:14px;max-width:520px;margin:0 auto}
+#nama,#meja,#catatan{width:100%;padding:13px 14px;border:none;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:10px;font-size:14px;outline:none}
+.nav-page{display:flex;gap:8px;margin:6px 0 12px}
+.nav-btn{flex:1;padding:11px;border:none;border-radius:12px;background:#fff;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.nav-btn.active{background:#123F1B;color:#fff}
+.kat-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.kat-btn{white-space:nowrap;padding:9px 16px;border:none;border-radius:20px;background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.kat-btn.active{background:#123F1B;color:#fff}
+#menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;max-width:520px;margin:0 auto}
+.menu-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.07);padding-bottom:12px}
+.menu-card img{width:100%;height:120px;object-fit:cover}
+.menu-card h3{margin:10px 12px 2px;font-size:14px}
+.menu-card p{margin:0 12px;font-size:12px;color:#888}
+.menu-card .harga{margin:8px 12px;font-weight:800;color:#123F1B}
+.menu-card button{width:calc(100% - 24px);margin:0 12px;padding:10px;border:none;border-radius:10px;background:#123F1B;color:#fff;font-weight:700;cursor:pointer}
+.cartBar{position:fixed;bottom:12px;left:12px;right:12px;max-width:500px;margin:0 auto;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:100}
+.checkout{width:100%;padding:13px;border:none;border-radius:12px;background:#25D366;color:#fff;font-weight:800;font-size:15px;margin-top:8px;cursor:pointer}
+.printBtn{width:100%;padding:10px;border:none;background:#eee;border-radius:10px;margin-top:8px;font-size:13px;cursor:pointer}
+#admin-dot{position:fixed;bottom:170px;right:14px;width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:18px;cursor:pointer;z-index:200;color:#999}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;padding:20px}
+.popup{background:#fff;width:100%;max-width:340px;border-radius:20px;padding:22px;text-align:center}
+.btnOk{width:100%;padding:13px;border:none;border-radius:12px;background:#123F1B;color:#fff;font-weight:700;margin-top:12px}
