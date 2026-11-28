@@ -257,3 +257,64 @@ function kirimPin(){
     alert("PIN Salah! Coba 778878");
   }
 }
+// === FIX FINAL - TIMPA SEMUA FUNGSI LAMA YANG ERROR ===
+function pindahHalaman(h){
+  let menu = document.getElementById('menu');
+  let riwayatPage = document.getElementById('page-riwayat');
+  let stockPage = document.getElementById('page-stock');
+  let pagination = document.querySelector('.pagination');
+
+  // Kalo halaman stock/riwayat ga ada di index.html, bikin sendiri
+  if(!stockPage){
+    stockPage = document.createElement('div');
+    stockPage.id = 'page-stock';
+    stockPage.style.display = 'none';
+    stockPage.innerHTML = `<h2 style="padding:15px">Stock</h2><div id="isiStock" style="padding:0 15px"></div><button onclick="pindahHalaman('menu')" style="margin:15px;padding:12px 20px;border-radius:10px;border:none;background:#1a4d2e;color:#fff">Kembali ke Menu</button>`;
+    if(menu) menu.parentNode.insertBefore(stockPage, menu.nextSibling);
+  }
+  if(!riwayatPage){
+    riwayatPage = document.createElement('div');
+    riwayatPage.id = 'page-riwayat';
+    riwayatPage.style.display = 'none';
+    riwayatPage.innerHTML = `<h2 style="padding:15px">Riwayat</h2><div id="isiRiwayat" style="padding:0 15px"></div><button onclick="pindahHalaman('menu')" style="margin:15px;padding:12px 20px;border-radius:10px;border:none;background:#1a4d2e;color:#fff">Kembali ke Menu</button>`;
+    if(menu) menu.parentNode.insertBefore(riwayatPage, menu.nextSibling);
+  }
+
+  if(menu) menu.style.display = (h=='menu' ? 'grid' : 'none');
+  if(riwayatPage) riwayatPage.style.display = (h=='riwayat' ? 'block' : 'none');
+  if(stockPage) stockPage.style.display = (h=='stock' ? 'block' : 'none');
+  if(pagination) pagination.style.display = (h=='menu' ? 'flex' : 'none');
+
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(event && event.target) event.target.classList.add('active');
+
+  if(h=='riwayat') renderRiwayat();
+  if(h=='stock') renderStock();
+}
+
+function cekPin(){
+  let pin = prompt("Masukkan PIN Admin:");
+  if(pin=="778878"){
+    alert("Mode Admin Aktif!");
+    pindahHalaman('stock');
+  } else if(pin!=null) {
+    alert("PIN Salah! PIN nya 778878");
+  }
+}
+function kirimPin(){ cekPin(); }
+function tutupPin(){}
+function renderStock(){
+  let el = document.getElementById('isiStock');
+  if(!el) return;
+  el.innerHTML = menus.map(m=>{
+    let stok = m.stok;
+    let txt = (stok===undefined ? "Tersedia" : "Stok: "+stok);
+    return `<div style="display:flex;justify-content:space-between;padding:10px;background:#fff;border:1px solid #eee;border-radius:10px;margin-bottom:8px"><span>${m.nama}</span><b>${txt}</b></div>`;
+  }).join("");
+}
+function renderRiwayat(){
+  let el = document.getElementById('isiRiwayat');
+  if(!el) return;
+  if(!riwayatOrder || riwayatOrder.length==0){ el.innerHTML="Belum ada riwayat"; return; }
+  el.innerHTML = riwayatOrder.map((o,i)=>`<div style="padding:10px;background:#fff;border:1px solid #eee;border-radius:10px;margin-bottom:8px">Order ${i+1} - Rp ${o.total||0}</div>`).join("");
+}
