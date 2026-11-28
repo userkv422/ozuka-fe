@@ -248,12 +248,12 @@ function tutupPin(){
 function kirimPin(){
   let input = document.getElementById('pin-input');
   let pin = input ? input.value : "";
-  if(pin=="1234"){
+  if(pin=="778878"){
     tutupPin();
     alert("Mode Admin Aktif! Sekarang bisa liat Stock!");
     document.getElementById('adminBadge').style.display = "inline-block";
     pindahHalaman('stock');
   } else {
-    alert("PIN Salah! Coba 1234");
+    alert("PIN Salah! Coba 778878");
   }
 }
