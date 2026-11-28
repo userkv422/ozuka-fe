@@ -187,3 +187,73 @@ async function cetakBluetooth(){
   }catch(e){ alert("Gagal / dibatalkan: "+e.message); }
 }
 render();
+// === TAMBAHAN BUAT ADMIN / STOCK / RIWAYAT / PIN ===
+
+function pindahHalaman(h){
+  // sembunyikan semua dulu
+  let menuEl = document.getElementById('menu');
+  let riwayatPage = document.getElementById('page-riwayat');
+  let stockPage = document.getElementById('page-stock');
+  let pagination = document.querySelector('.pagination');
+
+  if(menuEl) menuEl.style.display = h=='menu' ? 'grid' : 'none';
+  if(riwayatPage) riwayatPage.style.display = h=='riwayat' ? 'block' : 'none';
+  if(stockPage) stockPage.style.display = h=='stock' ? 'block' : 'none';
+  if(pagination) pagination.style.display = h=='menu' ? 'flex' : 'none';
+
+  // highlight tombol nav
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(event && event.target) event.target.classList.add('active');
+
+  if(h=='riwayat') renderRiwayat();
+  if(h=='stock') renderStock();
+}
+
+function hapusRiwayat(){
+  if(confirm("Hapus semua riwayat order?")){
+    riwayatOrder = [];
+    renderRiwayat();
+    alert("Riwayat udah dihapus!");
+  }
+}
+
+function renderStock(){
+  let el = document.getElementById('isiStock');
+  if(!el) return;
+  el.innerHTML = menus.map(m=>{
+    let stok = m.stok !== undefined ? m.stok : "Tersedia";
+    let warna = m.stok !== undefined && m.stok <= 2 ? "red" : "green";
+    return `<div style="display:flex;justify-content:space-between;padding:10px;background:#fff;border:1px solid #eee;border-radius:10px;margin-bottom:6px">
+      <span>${m.nama} - ${m.kat}</span>
+      <b style="color:${warna}">Stok: ${stok}</b>
+    </div>`;
+  }).join("");
+}
+
+function cekPin(){
+  let pinModal = document.getElementById('pin-modal');
+  if(pinModal) pinModal.style.display = "flex";
+  else {
+    let pin = prompt("Masukkan PIN Admin (coba 1234):");
+    if(pin=="1234"){ alert("Mode Admin Aktif!"); pindahHalaman('stock'); }
+    else alert("PIN Salah!");
+  }
+}
+
+function tutupPin(){
+  let pinModal = document.getElementById('pin-modal');
+  if(pinModal) pinModal.style.display = "none";
+}
+
+function kirimPin(){
+  let input = document.getElementById('pin-input');
+  let pin = input ? input.value : "";
+  if(pin=="1234"){
+    tutupPin();
+    alert("Mode Admin Aktif! Sekarang bisa liat Stock!");
+    document.getElementById('adminBadge').style.display = "inline-block";
+    pindahHalaman('stock');
+  } else {
+    alert("PIN Salah! Coba 1234");
+  }
+}
