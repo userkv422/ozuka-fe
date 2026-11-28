@@ -1,0 +1,85 @@
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#E8EDD6;color:#123F1B;padding-bottom:130px}
+header{background:#123F1B;color:#E8EDD6;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{color:#BDD3A7}
+.top{max-width:480px;margin:0 auto;padding:14px}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #BDD3A7;background:#fff;margin-bottom:10px;font-size:15px}
+.kat-bar{display:flex;gap:8px;margin-bottom:14px}
+.kat-btn{flex:1;padding:12px 6px;border-radius:14px;border:1px solid #BDD3A7;background:#fff;color:#123F1B;font-weight:bold;font-size:13px}
+.kat-btn.active{background:#123F1B;color:#fff;border-color:#123F1B}
+.card{background:#fff;border-radius:18px;padding:12px;margin-bottom:12px;border:1px solid #BDD3A7}
+.card-top{display:flex;gap:12px;align-items:center}
+.card img{width:76px;height:76px;object-fit:cover;border-radius:14px}
+.label{font-size:12px;font-weight:bold;margin:10px 0 6px;color:#123F1B}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:20px;border:1px solid #BDD3A7;background:#E8EDD6;color:#123F1B;font-size:12px;font-weight:bold}
+.chip.active{background:#123F1B;color:#fff;border-color:#123F1B}
+.add{background:#123F1B;color:#fff;border:0;border-radius:10px;padding:12px 14px;font-weight:bold;width:100%;margin-top:12px}
+.cartBar{position:fixed;left:0;right:0;bottom:0;background:#123F1B;color:#E8EDD6;padding:14px}
+.checkout{background:#90AD2E;color:#123F1B;width:100%;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;margin-bottom:8px}
+.printBtn{background:#fff;color:#123F1B;width:100%;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;display:none}
+.printBtn.show{display:block}
+.adminBadge{background:#FFD700;color:#123F1B;font-size:12px;font-weight:bold;padding:6px 12px;border-radius:20px;display:none;margin-top:8px}
+.adminBadge.show{display:inline-block}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+.overlay.show{display:flex}
+.popup{background:#fff;color:#123F1B;border-radius:20px;padding:24px;text-align:center;max-width:380px;width:100%}
+.popup h2{margin:8px 0}
+.statusBox{background:#E8EDD6;border-radius:12px;padding:12px;text-align:left;font-size:14px;margin:12px 0}
+.btnOk{background:#123F1B;color:#fff;border:0;padding:13px;width:100%;border-radius:12px;font-weight:bold;font-size:15px}
+.orderList{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;border:1px solid #BDD3A7}
+
+.nav-page{
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.nav-btn{
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #BD03A7;
+  background: #fff;
+  font-weight: bold;
+}
+.nav-btn.active{
+  background: #123F1B;
+  color: #fff;
+  border-color: #123F1B;
+}
+#page-stock{
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px;
+  margin-top: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,.08);
+}
+
+#page-riwayat{
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px;
+  margin-top: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,.08);
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Playfair+Display:wght@800&display=swap');
+
+header h1{
+  font-size: 52px !important;
+  font-family: 'Playfair Display', Montserrat bold black !important;
+  letter-spacing: 3px;
+}
+
+#admin-dot{
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  z-index: 9999999;
+  cursor: pointer;
+}
