@@ -162,11 +162,16 @@ function pilih(type, id, val, el) {
 }
 
 function getFiltered() {
-  return menus.filter(m => m.kat == katAktif);
+  let k = katAktif.toLowerCase().replace(/\s/g,'');
+  return menus.filter(m => {
+    let mk = String(m.kat || '').toLowerCase().replace(/\s/g,'');
+    if (k === 'cemilan') return mk === 'cemilan' || mk === 'snack';
+    if (k === 'lainlain') return mk === 'lainlain' || mk === 'lainnya';
+    return mk === k;
+  });
 }
-
 function render() {
-  let filtered = menus.filter(m => m.kat == katAktif);
+  let filtered = getFiltered();
   let start = (page - 1) * perPage;
   let show = filtered.slice(start, start + perPage);
   document.getElementById('menu').innerHTML = show.map(m => {
