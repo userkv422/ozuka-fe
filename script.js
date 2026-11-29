@@ -116,18 +116,15 @@ let menus = [
 
 // --- SYNC FIREBASE ---
 db.ref('menus').on('value', (snap) => {
-  db.ref('menus').on('value', (snap) => {
+db.ref('menus').on('value', (snap) => {
   let data = snap.val();
   if (data) {
-    menus = data;
-    if (typeof renderMenu === 'function') render();
-    if (typeof tampilkanMenu === 'function') tampilkanMenu();
+    menus = Array.isArray(data) ? data : Object.values(data);
+    render();
   } else {
     db.ref('menus').set(menus);
   }
-});
-
-// kalo admin edit, panggil ini
+});// kalo admin edit, panggil ini
 function simpanKeFirebase() {
   db.ref('menus').set(menus);
 }
