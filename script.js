@@ -1,3 +1,4 @@
+alert('JS JALAN');
 const firebaseConfig = {
   apiKey: "AIzaSyDrpQJIzhcY3R495k9TgmbbLeOvDt9SZio",
   authDomain: "ozuka-fe.firebaseapp.com",
