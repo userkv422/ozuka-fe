@@ -1,56 +1,105 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OZUKA-FE - Order</title>
-<link rel="stylesheet" href="style.css?v=99">
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OZUKA-FE - Order</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 </head>
 <body>
-<header><h1>OZUKA-FE</h1><p>Scan - Pilih - Order</p><span class="adminBadge" id="adminBadge">MODE ADMIN / KASIR</span></header>
-<div class="top">
-  <input id="nama" placeholder="Nama kamu...">
-  <select id="meja"><option>Take Away</option><option>Dine In - Meja 1</option><option>Dine In - Meja 2</option><option>Dine In - Meja 4</option><option>Dine In - Meja 5</option><option>Dine In - Meja 6</option><option>Dine In - Meja 7</option><option>Dine In - Meja 8</option><option>Dine In - Meja 9</option><option>Dine In - Meja 10</option></select>
-  <div class="nav-page">
-    <button class="nav-btn active" onclick="pindahHalaman('menu')">Menu</button>
-    <button class="nav-btn" onclick="cekPin()">Stock</button>
-    <button class="nav-btn" onclick="pindahHalaman('riwayat')">Riwayat</button>
-  </div>
-  <div class="kat-bar">
-    <button class="kat-btn active" onclick="gantiKat('Minuman',this)">Minuman</button>
-    <button class="kat-btn" onclick="gantiKat('Makanan',this)">Makanan</button>
-    <button class="kat-btn" onclick="gantiKat('Cemilan',this)">Cemilan</button>
-    <button class="kat-btn" onclick="gantiKat('Lain Lain',this)">Lain Lain</button>
-  </div>
-  <div id="page-riwayat" style="display:none">
-    <div id="riwayat"></div>
-    <button onclick="hapusRiwayat()" style="background:#ff4444;color:white;border:none;padding:10px;border-radius:8px;margin-top:10px;width:100%">Hapus Riwayat</button>
-  </div>
-</div>
-<div id="page-stock" style="display:none"><h3 style="padding:0 14px">Stock Hari Ini</h3><div id="isiStock" style="padding:0 14px"></div></div>
-<div id="menu"></div>
-<div style="display:flex;gap:10px;margin:10px 14px">
-  <button onclick="prevPage()" style="flex:1;padding:12px;border-radius:12px;border:1px solid #BDD3A7;background:#fff;color:#123F1B;font-weight:bold">← Sebelumnya</button>
-  <button onclick="nextPage()" style="flex:1;padding:12px;border-radius:12px;border:0;background:#123F1B;color:#fff;font-weight:bold">Berikutnya →</button>
-</div>
-<p id="pageInfo" style="text-align:center;font-size:13px"></p>
-<textarea id="catatan" placeholder="Catatan..."></textarea>
-<div style="text-align:center;padding:10px 16px 150px;font-size:13px">© 2026 OZUKA-FE X DVNSA. All Rights Reserved.</div>
-<div class="cartBar"><div id="cartList">Keranjang kosong</div><b id="total">Total: Rp 0</b><br><br><button class="checkout" onclick="checkout()">Pesan via WhatsApp →</button><button class="printBtn" id="btnPrint" onclick="cetakBluetooth()">🖨️ Cetak Struk Bluetooth (Admin)</button></div>
-<div class="overlay" id="popupSukses"><div class="popup"><div style="font-size:50px">✅</div><h2>Orderan Udah Masuk!</h2><p style="color:#666;font-size:14px">Makasih ya, pesanan kamu lagi disiapin.</p><div class="statusBox" id="detailOrder"></div><p style="font-size:13px;color:#666">Status: <b style="color:#123F1B">🟢 Diterima - Lagi Disiapin</b></p><button class="btnOk" onclick="tutupPopup()">Oke, Siap Ditunggu 👍</button></div></div>
-<script src="script.js"></script>
-<div id="admin-dot" onclick="cekPin()">•••</div>
-<div id="pin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;width:100%;max-width:320px;border-radius:18px;padding:22px;color:#222">
-    <div style="font-size:17px;font-weight:600;margin-bottom:14px">Masukkan PIN Admin:</div>
-    <input id="pin-input" type="password" inputmode="numeric" style="width:100%;border:none;border-bottom:1.5px solid #333;outline:none;font-size:18px;padding:8px 2px;margin-bottom:18px" onkeydown="if(event.key==='Enter') kirimPin()">
-    <div style="display:flex;justify-content:flex-end;gap:24px">
-      <button onclick="tutupPin()" style="background:none;border:none;font-size:16px;color:#555;font-weight:600">Batal</button>
-      <button onclick="kirimPin()" style="background:none;border:none;font-size:16px;color:#333;font-weight:700">Oke</button>
+
+  <header>
+    <h1> OZUKA-FE</h1>
+    <p>Scan - Pilih - Order</p>
+    <span class="adminBadge" id="adminBadge">MODE ADMIN / KASIR</span>
+  </header>
+
+  <div class="top">
+    <input id="nama" placeholder="Nama kamu...">
+    <select id="meja">
+      <option>Take Away</option>
+      <option>Dine In - Meja 1</option>
+      <option>Dine In - Meja 2</option>
+      <option>Dine In - Meja 4</option>
+      <option>Dine In - Meja 5</option>
+      <option>Dine In - Meja 6</option>
+      <option>Dine In - Meja 7</option>
+      <option>Dine In - Meja 8</option>
+      <option>Dine In - Meja 9</option>
+      <option>Dine In - Meja 10</option>
+    </select>
+
+    <div class="nav-page">
+      <button class="nav-btn active" onclick="pindahHalaman('menu')">Menu</button>
+      <button class="nav-btn" onclick="pindahHalaman('stock')">Stock</button>
+      <button class="nav-btn" onclick="pindahHalaman('riwayat')">Riwayat</button>
+    </div>
+
+    <div class="kat-bar">
+      <button class="kat-btn active" onclick="gantiKat('Minuman',this)">Minuman</button>
+      <button class="kat-btn" onclick="gantiKat('Makanan',this)">Makanan</button>
+      <button class="kat-btn" onclick="gantiKat('Cemilan',this)">Cemilan</button>
+      <button class="kat-btn" onclick="gantiKat('Lain Lain',this)">Lain Lain</button>
+    </div>
+
+    <div id="page-riwayat" style="display:none">
+      <div id="riwayat"></div>
+      <!-- isi riwayat kamu -->
+      <button onclick="hapusRiwayat()" style="background:#ff4444; color:white; border:none; padding:8px 12px; border-radius:8px; margin-top:10px; width:100%;">Hapus Riwayat</button>
     </div>
   </div>
-</div>
+
+  <div id="page-stock" style="display:none">
+    <h3>Stock Hari Ini</h3>
+    <div id="isiStock"></div>
+  </div>
+
+  <div id="menu"></div>
+
+  <div style="display:flex;gap:10px;margin:10px 0">
+    <button onclick="prevPage()" style="flex:1;padding:12px;border-radius:12px;border:1px solid #BDD3A7;background:#fff;color:#123F1B;font-weight:bold">← Sebelumnya</button>
+    <button onclick="nextPage()" style="flex:1;padding:12px;border-radius:12px;border:0;background:#123F1B;color:#fff;font-weight:bold">Berikutnya →</button>
+  </div>
+
+  <p id="pageInfo" style="text-align:center;font-size:13px"></p>
+
+  <textarea id="catatan" placeholder="Catatan..."></textarea>
+
+  <div style="text-align:center;padding:10px 16px 150px;font-size:13px">© 2026 OZUKA-FE X DVNSA. All Rights Reserved.<br></div>
+
+  <div class="cartBar">
+    <div id="cartList">Keranjang kosong</div>
+    <b id="total">Total: Rp 0</b><br><br>
+    <button class="checkout" onclick="checkout()">Pesan via WhatsApp →</button>
+    <button class="printBtn" id="btnPrint" onclick="cetakBluetooth()">🖨️ Cetak Struk Bluetooth (Admin)</button>
+  </div>
+
+  <div class="overlay" id="popupSukses">
+    <div class="popup">
+      <div style="font-size:50px">✅</div>
+      <h2>Orderan Udah Masuk!</h2>
+      <p style="color:#666;font-size:14px;margin:0">Makasih ya, pesanan kamu lagi disiapin.</p>
+      <div class="statusBox" id="detailOrder"></div>
+      <p style="font-size:13px;color:#666">Status: <b style="color:#123F1B">🟢 Diterima - Lagi Disiapin</b><br>Silakan cek WhatsApp kamu ya!</p>
+      <button class="btnOk" onclick="tutupPopup()">Oke, Siap Ditunggu 👍</button>
+    </div>
+  </div>
+
+  <div id="admin-dot" onclick="cekPin()">
+    <div id="pin-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+      <div style="background:#fff; width:100%; max-width:320px; border-radius:18px; padding:22px; color:#222;">
+        <div style="font-size:17px; font-weight:600; margin-bottom:14px;">Masukkan PIN Admin:</div>
+        <input id="pin-input" type="password" inputmode="numeric" style="width:100%; border:none; border-bottom:1.5px solid #333; outline:none; font-size:18px; padding:8px 2px; margin-bottom:18px;" onkeydown="if(event.key==='Enter') kirimPin()">
+        <div style="display:flex; justify-content:flex-end; gap:24px;">
+          <button onclick="tutupPin()" style="background:none; border:none; font-size:16px; color:#555; font-weight:600;">Batal</button>
+          <button onclick="kirimPin()" style="background:none; border:none; font-size:16px; color:#333; font-weight:700;">Oke</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
