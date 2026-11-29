@@ -116,14 +116,13 @@ let menus = [
 
 // --- SYNC FIREBASE ---
 db.ref('menus').on('value', (snap) => {
+  db.ref('menus').on('value', (snap) => {
   let data = snap.val();
   if (data) {
     menus = data;
-    if (typeof renderMenu === 'function') renderMenu();
-    if (typeof render === 'function') render();
+    if (typeof renderMenu === 'function') render();
     if (typeof tampilkanMenu === 'function') tampilkanMenu();
   } else {
-    // kalo database masih kosong, upload menu lama sekali aja
     db.ref('menus').set(menus);
   }
 });
