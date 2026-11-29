@@ -101,5 +101,13 @@
   </div>
 
   <script src="script.js"></script>
+  <div id="pin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:999999">
+  <div style="background:#fff;padding:20px;border-radius:16px;width:280px;text-align:center">
+    <h3>PIN Admin</h3>
+    <input id="pin-input" type="password" inputmode="numeric" placeholder="Masukin PIN" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin:10px 0">
+    <button onclick="kirimPin()" style="width:100%;padding:12px;background:#123F1B;color:#fff;border:0;border-radius:10px;font-weight:bold">Masuk</button>
+    <button onclick="tutupPin()" style="width:100%;padding:10px;background:none;border:0;margin-top:6px">Batal</button>
+  </div>
+</div>
 </body>
 </html>
