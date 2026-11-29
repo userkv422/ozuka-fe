@@ -1,3 +1,12 @@
+// PAKSA RAPI - JANGAN DIHAPUS
+let _fix=document.createElement('style');
+_fix.textContent=`
+#page-menu{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;padding:10px!important}
+#page-menu>div{background:#fff!important;border-radius:14px!important;overflow:hidden!important;padding-bottom:8px!important}
+#page-menu img{width:100%!important;height:130px!important;object-fit:cover!important;display:block!important}
+#page-menu button{font-size:9px!important;padding:4px 5px!important;margin:2px 2px 0 0!important;white-space:nowrap!important}
+`;
+document.head.appendChild(_fix);
 const NO_WA = "6288809391903";
 const IS_ADMIN = new URLSearchParams(window.location.search).get('admin') === '1';
 if(IS_ADMIN){
