@@ -26,45 +26,36 @@ header p{margin:4px 0 0;opacity:.8;font-size:13px}
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;padding:20px}
 .popup{background:#fff;width:100%;max-width:340px;border-radius:20px;padding:22px;text-align:center}
 .btnOk{width:100%;padding:13px;border:none;border-radius:12px;background:#123F1B;color:#fff;font-weight:700;margin-top:12px}
-/* FIX ACAK-ACAKAN - TEMPEL PALING BAWAH */
-.menu-grid, .grid, #menuList{
+/* FIX FINAL OZUKA */
+#page-menu{
   display:grid !important;
   grid-template-columns:1fr 1fr !important;
-  gap:12px !important;
-  align-items:start !important;
+  gap:10px !important;
 }
-.menu-card, .card, .item{
+#page-menu > div{
+  background:#fff !important;
+  border-radius:14px !important;
+  overflow:hidden !important;
+  padding-bottom:8px !important;
   display:flex !important;
   flex-direction:column !important;
-  background:#fff !important;
-  border-radius:16px !important;
-  overflow:hidden !important;
-  height:100% !important;
 }
-.menu-card img, .card img, .item img{
+#page-menu img{
   width:100% !important;
-  height:140px !important;
+  height:130px !important;
   object-fit:cover !important;
-  display:block !important;
 }
-.menu-card h3, .card h3{
-  font-size:13px !important;
-  line-height:1.3 !important;
-  margin:8px 8px 2px !important;
+#page-menu b, #page-menu strong{
+  font-size:12px !important;
 }
-.menu-card p, .card p{
-  font-size:11px !important;
-  line-height:1.4 !important;
-  margin:0 8px 6px !important;
-}
-.opt-group, .options{
-  display:flex !important;
-  flex-wrap:wrap !important;
-  gap:4px !important;
-  padding:0 8px !important;
-}
-.opt-group button, .options button, .opt{
-  font-size:10px !important;
-  padding:4px 6px !important;
+#page-menu button{
+  font-size:9px !important;
+  padding:4px 5px !important;
+  margin:2px 2px 0 0 !important;
   white-space:nowrap !important;
+  border-radius:6px !important;
+  line-height:1.2 !important;
+}
+#page-menu > div > div{
+  padding:0 6px !important;
 }
