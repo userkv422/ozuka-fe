@@ -578,7 +578,7 @@ if (dot) {
   dot.addEventListener('click', function () {
     const p = document.getElementById('adminPanel') || document.querySelector('.admin-panel');
     if (p) p.style.display = 'block';
-    else alert('Admin kebuka!');
+    else cekpin() ;
   });
 }
 
