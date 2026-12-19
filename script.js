@@ -381,7 +381,8 @@ function tampilAdminPanel() {
 
   // PANEL ADMIN BARU - BISA UBAH HARGA + STOK SEMUA MENU
   let html = `<div id="panelAdmin" style="background:#FFEB3B;padding:12px;border-radius:12px;margin:10px;text-align:center;border:2px dashed #F98000">
-  <b>👑 MODE ADMIN AKTIF</b><br><small>Ubah harga / stok disini, langsung keubah di Firebase & customer!</small><br><br>`;
+  <b>👑 MODE ADMIN AKTIF</b><br><small>Ubah harga / stok disini, langsung keubah di Firebase & customer!</small><br><br>
+  <button onclick="keluarModeAdmin()" style="background:#b3261e;color:white;border:none;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;margin-bottom:10px">Keluar Mode Admin</button><br>`;
 
   menus.forEach(m => {
     html += `<div style="background:white;padding:8px;margin:6px 0;border-radius:8px;text-align:left">
@@ -585,13 +586,14 @@ if (!IS_ADMIN) {
   if (badge) badge.style.display = 'block';
 }
 
-const dot = document.getElementById('admin-dot');
-if (dot) {
-  dot.addEventListener('click', function () {
-    const p = document.getElementById('adminPanel') || document.querySelector('.admin-panel');
-    if (p) p.style.display = 'block';
-    else cekpin() ;
-  });
+// Tombol titik admin sudah ditangani oleh onclick="cekPin()" di HTML.
+// Hindari listener kedua agar PIN tidak dipanggil dua kali.
+
+function keluarModeAdmin() {
+  // Hapus penanda admin dari URL, lalu muat ulang tampilan customer.
+  const url = new URL(window.location.href);
+  url.searchParams.delete('oz-adm');
+  window.location.replace(url.pathname + url.search + url.hash);
 }
 
 function cekPin() {
