@@ -548,7 +548,7 @@ function renderRiwayat() {
     .filter(o => {
       const waktuOrder = Number(o.timestamp);
       return Number.isFinite(waktuOrder) && waktuOrder > 0 &&
-        waktuOrder <= sekarang && (sekarang - waktuOrder) < batasWaktu;
+        Math.abs(sekarang - waktuOrder) < batasWaktu;
     })
     .slice()
     .reverse();
@@ -785,18 +785,33 @@ if (savedRiwayat) {
 let savedNomor = localStorage.getItem('ozuka_nomor');
 if (savedNomor) { nomorOrder = parseInt(savedNomor); }
 
-function pindahHalaman(nama) {
-  // ganti warna tombol yang aktif
+function pindahHalaman(nama, tombolAktif) {
+  // Aktifkan tombol navigasi yang dipilih tanpa bergantung pada global event.
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
+  if (tombolAktif) tombolAktif.classList.add('active');
 
-  // sembunyiin / munculin halaman
-  document.getElementById('page-riwayat').style.display = nama === 'riwayat' ? 'block' : 'none';
-  document.getElementById('page-stock').style.display = nama === 'stock' ? 'block' : 'none';
+  const halamanMenu = nama === 'menu';
+  const halamanStock = nama === 'stock';
+  const halamanRiwayat = nama === 'riwayat';
 
-  // menu-nya: muncul cuma kalau pencet Menu
-  document.querySelector('.kat-bar').style.display = nama === 'menu' ? 'flex' : 'none';
-  document.getElementById('menu').style.display = nama === 'menu' ? '' : 'none';
+  const pageRiwayat = document.getElementById('page-riwayat');
+  const pageStock = document.getElementById('page-stock');
+  const menu = document.getElementById('menu');
+  const kategori = document.querySelector('.kat-bar');
+  const pencarian = document.querySelector('.menu-search-wrap');
+  const panelAdmin = document.getElementById('panelAdmin');
+
+  if (pageRiwayat) pageRiwayat.style.display = halamanRiwayat ? 'block' : 'none';
+  if (pageStock) pageStock.style.display = halamanStock ? 'block' : 'none';
+  if (menu) menu.style.display = halamanMenu ? '' : 'none';
+  if (kategori) kategori.style.display = halamanMenu ? 'flex' : 'none';
+  if (pencarian) pencarian.style.display = halamanMenu ? '' : 'none';
+  if (panelAdmin) panelAdmin.style.display = halamanMenu ? '' : 'none';
+
+  if (halamanRiwayat) {
+    renderRiwayat();
+    renderCustomerOrderStatus();
+  }
 }
 
 function tampilStock() {
