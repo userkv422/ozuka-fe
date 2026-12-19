@@ -256,12 +256,10 @@ function checkout() {
     return;
   }
 
-  // Kunci keranjang berbentuk id|gula|es, jadi ambil ID sebelum mencari menu.
   const items = Object.entries(cart).map(([key, qty]) => {
     const [id, gula = "-", es = "-"] = key.split("|");
     const menu = menus.find(x => String(x.id) === String(id));
-    if (!menu) return null;
-    return { id: menu.id, nama: menu.nama, harga: Number(menu.harga) || 0, qty, gula, es };
+    return menu ? { id: menu.id, nama: menu.nama, harga: Number(menu.harga) || 0, qty, gula, es } : null;
   }).filter(Boolean);
 
   if (!items.length) {
@@ -272,42 +270,45 @@ function checkout() {
   const total = items.reduce((sum, item) => sum + item.harga * item.qty, 0);
   const nama = document.getElementById("nama")?.value?.trim() || "Customer";
   const catatan = document.getElementById("catatan")?.value?.trim() || "-";
-  const meja = new URLSearchParams(location.search).get("meja") || "1";
-  const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-
-  // Siapkan WhatsApp langsung dari aksi klik agar tidak mudah diblokir browser.
+  const meja = document.getElementById("meja")?.value || new URLSearchParams(location.search).get("meja") || "1";
+  const timestamp = Date.now();
+  const waktu = new Date(timestamp).toLocaleString("id-ID");
   const detailItems = items.map(item => {
     const opsi = item.gula !== "-" ? ` (Gula: ${item.gula}, Es: ${item.es})` : "";
     return `${item.qty}x ${item.nama}${opsi} - Rp ${(item.harga * item.qty).toLocaleString("id-ID")}`;
   }).join("\n");
-  const pesan = `Halo OZUKA! Order Meja ${meja} - ${nama}\n${detailItems}\nTotal: Rp ${total.toLocaleString("id-ID")}\nCatatan: ${catatan}`;
-  const waUrl = "https://wa.me/" + NO_WA + "?text=" + encodeURIComponent(pesan);
-  const waWindow = window.open(waUrl, "_blank");
+  const pesan = `Halo OZUKA! Order ${meja} - ${nama}\n${detailItems}\nTotal: Rp ${total.toLocaleString("id-ID")}\nCatatan: ${catatan}`;
+  const waWindow = window.open("https://wa.me/" + NO_WA + "?text=" + encodeURIComponent(pesan), "_blank");
 
-  // Simpan ke Firebase jika koneksi tersedia; WhatsApp tetap berjalan tanpa Firebase.
-  if (db) {
-    db.ref("orders").push({
-      meja, nama, catatan, items, total,
-      status: "baru",
-      waktu,
-      timestamp: Date.now()
-    }).catch(error => console.warn("Gagal menyimpan order ke Firebase:", error));
+  // Simpan pesanan dahulu ke Firebase; riwayat dibaca ulang secara realtime dari node yang sama.
+  if (!db) {
+    alert("WhatsApp terbuka, tetapi database belum tersambung. Pesanan belum tercatat di riwayat.");
+  } else {
+    const orderRef = db.ref("orders").push();
+    const orderData = { meja, nama, catatan, items, total, status: "baru", waktu, timestamp };
+    orderRef.set(orderData).then(() => {
+      localStorage.setItem("ozuka_last_order", orderRef.key);
+      alert("Pesanan berhasil disimpan. Lanjutkan kirim pesan di WhatsApp ya!");
+      muatRiwayatOrder();
+    }).catch(error => {
+      console.error("Gagal menyimpan order ke Firebase:", error);
+      alert("WhatsApp terbuka, tetapi pesanan gagal disimpan ke riwayat. Periksa izin Firebase Database.");
+    });
   }
 
-  // Kurangi stok lokal dan sinkronkan bila Firebase tersedia.
   items.forEach(item => {
-    const menu = menus.find(x => x.id === item.id);
+    const menu = menus.find(x => String(x.id) === String(item.id));
     if (menu) menu.stok = Math.max(0, (menu.stok ?? 999) - item.qty);
   });
   saveStok();
   if (typeof tampilStock === "function") tampilStock();
 
-  alert(waWindow ? "✅ Pesanan disiapkan. Lanjutkan kirim pesan di WhatsApp ya!" : "Pesanan sudah disiapkan. Jika WhatsApp tidak terbuka, izinkan pop-up lalu coba lagi.");
   cart = {};
   updateCart();
   render();
+  renderCustomerOrderStatus();
+  if (!waWindow) alert("Izinkan pop-up browser agar WhatsApp bisa terbuka.");
 }
-
 async function cetakBluetooth() {
   if (Object.keys(cart).length === 0) {
     alert("Pilih menu dulu yaa!");
@@ -447,27 +448,55 @@ if (IS_ADMIN) {
 
 // --- KODE STATUS PESANAN - TEMPEL PALING BAWAH ---
 function tandaiSelesai(no) {
-  let o = riwayatOrder.find(x => x.no == no);
-  if (o) {
-    o.status = 'Selesai';
-    localStorage.setItem('ozuka_riwayat', JSON.stringify(riwayatOrder));
-    renderRiwayat();
-    alert('Order ' + no + ' udah Selesai!');
+  const o = riwayatOrder.find(x => String(x.no) === String(no));
+  if (!o) return;
+  if (!db || !o.firebaseKey) {
+    alert("Order tidak terhubung ke Firebase, status belum bisa diperbarui.");
+    return;
   }
+  db.ref("orders/" + o.firebaseKey + "/status").set("Selesai")
+    .then(() => { o.status = "Selesai"; renderRiwayat(); renderCustomerOrderStatus(); })
+    .catch(error => { console.error(error); alert("Gagal memperbarui status pesanan."); });
 }
 
 function renderRiwayat() {
-  if (riwayatOrder.length == 0) {
-    document.getElementById('riwayat').innerHTML = '';
-    return;
-  }
-  document.getElementById('riwayat').innerHTML = riwayatOrder.map(o => {
-    let selesai = o.status == 'Selesai';
-    let tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
-    return `<div class="orderList"><b>✅ Order #${o.no} - Udah Masuk!</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${o.isi}<br><b>Total: Rp ${o.total.toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold;font-size:13px">${selesai ? '🔵 Status: Selesai - Silahkan Diambil!' : '🟢 Status: Lagi Disiapin'}</span>${tombol}</div>`
+  const box = document.getElementById('riwayat');
+  if (!box) return;
+  if (!riwayatOrder.length) { box.innerHTML = '<p>Belum ada pesanan.</p>'; renderCustomerOrderStatus(); return; }
+  box.innerHTML = riwayatOrder.slice().reverse().map(o => {
+    const selesai = o.status === 'Selesai';
+    const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
+    const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
+    return `<div class="orderList"><b>✅ Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: Selesai - Silahkan Diambil!' : '🟢 Status: Lagi Disiapin'}</span>${tombol}</div>`;
   }).join('');
+  renderCustomerOrderStatus();
 }
 
+function renderCustomerOrderStatus() {
+  const box = document.getElementById("customerOrderStatus");
+  if (!box) return;
+  const key = localStorage.getItem("ozuka_last_order");
+  const order = key ? riwayatOrder.find(o => o.firebaseKey === key) : null;
+  box.innerHTML = order
+    ? `<div class="orderList"><b>Status Pesanan Kamu</b><br>Order #${order.no} - ${order.nama}<br><b style="color:${order.status === 'Selesai' ? 'blue' : 'green'}">${order.status === 'Selesai' ? '🔵 Selesai, silakan diambil' : '🟢 Diterima, sedang disiapkan'}</b></div>`
+    : '<p>Belum ada pesanan aktif di perangkat ini.</p>';
+}
+
+function muatRiwayatOrder() {
+  if (!db) return;
+  db.ref("orders").on("value", snap => {
+    const data = snap.val() || {};
+    riwayatOrder = Object.entries(data).map(([key, o], index) => ({
+      ...o,
+      firebaseKey: key,
+      no: o.no || index + 1,
+      waktu: o.waktu || (o.timestamp ? new Date(o.timestamp).toLocaleString("id-ID") : "-")
+    })).sort((a,b) => (a.timestamp || 0) - (b.timestamp || 0));
+    nomorOrder = riwayatOrder.length + 1;
+    renderRiwayat();
+    renderOrders();
+  }, error => console.error("Gagal membaca riwayat pesanan Firebase:", error));
+}
 // // SIMPAN PESANAN - NGIKUTIN RIWAYAT LAMA
 function saveOrder() {
   // biar adminOrders nampilin riwayatOrder yang asli
@@ -533,6 +562,7 @@ if (typeof db !== 'undefined' && db) {
 
 // Jalankan saat buka
 renderOrders();
+muatRiwayatOrder();
 
 // BIAR RIWAYAT GAK ILANG PAS REFRESH
 let savedRiwayat = localStorage.getItem('ozuka_riwayat');
