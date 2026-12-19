@@ -130,6 +130,7 @@ const FOTO_MENU_LOKAL = {
   24: "nasi-goreng-cabe-ijo.jpg",
   25: "nasi-goreng-kunci.jpg",
   31: "nasi-soto-ayam-betawi.jpg",
+  32: "ayam-geprek.jpg",
   64: "ubee-stick.jpg"
 };
 function terapkanFotoMenu(data) {
