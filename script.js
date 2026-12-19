@@ -571,7 +571,7 @@ async function hapusSatuOrder(firebaseKey) {
   if (!IS_ADMIN) return;
   const order = riwayatOrder.find(o => o.firebaseKey === firebaseKey);
   if (!order) { alert("Pesanan tidak ditemukan."); return; }
-  if (!confirm(`Hapus Order #${order.no} atas nama ${order.nama || "Customer"}? Pesanan lain tidak akan terhapus.`)) return;
+  if (!(await window.confirm(`Hapus Order #${order.no} atas nama ${order.nama || "Customer"}? Pesanan lain tidak akan terhapus.`))) return;
   if (!db) { alert("Koneksi database tidak tersedia. Riwayat tidak dihapus."); return; }
   try {
     await db.ref("orders/" + firebaseKey).remove();
@@ -857,3 +857,60 @@ function kirimPin() {
     alert('PIN salah! ❌');
   }
 }
+
+
+// --- DIALOG OZUKA: mengganti alert/confirm bawaan browser ---
+function buatDialogOzuka() {
+  let overlay = document.getElementById("ozuka-dialog");
+  if (overlay) return overlay;
+  overlay = document.createElement("div");
+  overlay.id = "ozuka-dialog";
+  overlay.className = "ozuka-dialog-overlay";
+  overlay.innerHTML = `
+    <section class="ozuka-dialog-card" role="dialog" aria-modal="true" aria-labelledby="ozuka-dialog-title">
+      <div class="ozuka-dialog-mark">O</div>
+      <h2 id="ozuka-dialog-title">OZUKA-FE</h2>
+      <p id="ozuka-dialog-message"></p>
+      <div class="ozuka-dialog-actions">
+        <button type="button" id="ozuka-dialog-cancel" class="ozuka-dialog-secondary">Batal</button>
+        <button type="button" id="ozuka-dialog-ok" class="ozuka-dialog-primary">Mengerti</button>
+      </div>
+    </section>`;
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
+function ozukaAlert(message) {
+  const overlay = buatDialogOzuka();
+  overlay.querySelector("#ozuka-dialog-title").textContent = "Informasi";
+  overlay.querySelector("#ozuka-dialog-message").textContent = String(message ?? "");
+  overlay.querySelector("#ozuka-dialog-cancel").style.display = "none";
+  const ok = overlay.querySelector("#ozuka-dialog-ok");
+  ok.textContent = "Mengerti";
+  ok.onclick = () => { overlay.classList.remove("show"); };
+  overlay.classList.add("show");
+}
+
+function ozukaConfirm(message) {
+  const overlay = buatDialogOzuka();
+  overlay.querySelector("#ozuka-dialog-title").textContent = "Konfirmasi";
+  overlay.querySelector("#ozuka-dialog-message").textContent = String(message ?? "");
+  const cancel = overlay.querySelector("#ozuka-dialog-cancel");
+  const ok = overlay.querySelector("#ozuka-dialog-ok");
+  cancel.style.display = "";
+  ok.textContent = "Ya, lanjutkan";
+  overlay.classList.add("show");
+  return new Promise(resolve => {
+    const selesai = hasil => {
+      overlay.classList.remove("show");
+      cancel.onclick = null;
+      ok.onclick = null;
+      resolve(hasil);
+    };
+    cancel.onclick = () => selesai(false);
+    ok.onclick = () => selesai(true);
+  });
+}
+
+window.alert = ozukaAlert;
+window.confirm = ozukaConfirm;
