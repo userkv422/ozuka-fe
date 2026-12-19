@@ -852,7 +852,9 @@ function kirimPin() {
   var pin = document.getElementById('pin-input').value;
   tutupPin();
   if (pin === '778878') {
-    window.location.href = window.location.pathname + '?oz-adm';
+    const url = new URL(window.location.href);
+    url.searchParams.set('oz-adm', '1');
+    window.location.href = url.toString();
   } else if (pin !== '') {
     alert('PIN salah! ❌');
   }
