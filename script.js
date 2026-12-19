@@ -505,6 +505,11 @@ function tandaiSelesai(no) {
     .catch(error => { console.error(error); alert("Gagal memperbarui status pesanan."); });
 }
 
+function teksStatusSelesai(order) {
+  const dineIn = String(order && order.meja || '').toLowerCase().startsWith('dine in');
+  return dineIn ? '🔵 Sedang diantar ke meja' : '🔵 Selesai, silakan diambil';
+}
+
 function renderRiwayat() {
   const box = document.getElementById('riwayat');
   if (!box) return;
@@ -513,7 +518,7 @@ function renderRiwayat() {
     const selesai = o.status === 'Selesai';
     const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
     const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
-    return `<div class="orderList"><b>✅ Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: Selesai - Silahkan Diambil!' : '🟢 Status: Lagi Disiapin'}</span>${tombol}</div>`;
+    return `<div class="orderList"><b>✅ Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}</div>`;
   }).join('');
   renderCustomerOrderStatus();
 }
@@ -542,7 +547,7 @@ function renderCustomerOrderStatus() {
   }
 
   box.innerHTML = order
-    ? `<div class="orderList"><b>Status Pesanan Kamu</b><br>Order #${order.no} - ${order.nama}<br><b style="color:${order.status === 'Selesai' ? 'blue' : 'green'}">${order.status === 'Selesai' ? '🔵 Selesai, silakan diambil' : '🟢 Diterima, sedang disiapkan'}</b><br><small>Status ditampilkan selama 1 hari sejak pemesanan.</small></div>`
+    ? `<div class="orderList"><b>Status Pesanan Kamu</b><br>Order #${order.no} - ${order.nama}<br><b style="color:${order.status === 'Selesai' ? 'blue' : 'green'}">${order.status === 'Selesai' ? teksStatusSelesai(order) : '🟢 Diterima, sedang disiapkan'}</b><br><small>Status ditampilkan selama 1 hari sejak pemesanan.</small></div>`
     : '<p>Belum ada pesanan aktif di perangkat ini.</p>';
 }
 
