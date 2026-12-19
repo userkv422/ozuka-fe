@@ -852,13 +852,40 @@ function tutupPin() {
   document.getElementById('pin-modal').style.display = 'none';
 }
 
+function aktifkanModeAdmin() {
+  IS_ADMIN = true;
+  document.body.classList.add('admin-mode');
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.style.removeProperty('display');
+  });
+
+  const badge = document.getElementById('adminBadge');
+  if (badge) badge.style.setProperty('display', 'block', 'important');
+
+  const printBtn = document.getElementById('btnPrint');
+  if (printBtn) {
+    printBtn.classList.add('show');
+    printBtn.style.setProperty('display', 'block', 'important');
+    printBtn.style.visibility = 'visible';
+  }
+
+  const stockPage = document.getElementById('page-stock');
+  const historyPage = document.getElementById('page-riwayat');
+  if (stockPage) stockPage.style.display = 'none';
+  if (historyPage) historyPage.style.display = 'none';
+
+  tampilStock();
+  tampilAdminPanel();
+  renderOrders();
+  renderRiwayat();
+}
+
 function kirimPin() {
   var pin = document.getElementById('pin-input').value;
   tutupPin();
   if (pin === '778878') {
-    const url = new URL(window.location.href);
-    url.searchParams.set('oz-adm', '1');
-    window.location.assign(url.toString());
+    aktifkanModeAdmin();
   } else if (pin !== '') {
     alert('PIN salah! ❌');
   }
