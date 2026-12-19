@@ -299,3 +299,77 @@ textarea {
   font-weight: bold;
   font-size: 15px;
 }
+
+
+/* ===== DIALOG SERAGAM OZUKA-FE ===== */
+.ozuka-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(10, 25, 12, .58);
+  backdrop-filter: blur(3px);
+}
+.ozuka-dialog-overlay.show { display: flex; }
+.ozuka-dialog-card {
+  width: min(100%, 360px);
+  padding: 25px 22px 20px;
+  border-radius: 20px;
+  background: #fff;
+  color: #183b20;
+  text-align: center;
+  box-shadow: 0 18px 55px rgba(0,0,0,.24);
+  animation: ozukaDialogIn .18s ease-out;
+}
+.ozuka-dialog-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #e8edd6;
+  color: #123f1b;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 800;
+}
+.ozuka-dialog-card h2 { margin: 5px 0 9px; font-size: 20px; }
+.ozuka-dialog-card p {
+  margin: 0;
+  color: #59645a;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ozuka-dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.ozuka-dialog-actions button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ozuka-dialog-primary { background: #123f1b; color: #fff; flex: 1; }
+.ozuka-dialog-secondary { background: #edf0e8; color: #344238; }
+#pin-modal {
+  backdrop-filter: blur(3px);
+}
+#pin-modal > div {
+  box-shadow: 0 18px 55px rgba(0,0,0,.24);
+}
+@keyframes ozukaDialogIn {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
