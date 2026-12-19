@@ -250,6 +250,22 @@ function tutupPopup() {
   document.getElementById('popupSukses').classList.remove('show');
 }
 
+let pendingWhatsAppUrl = "";
+
+function lanjutWhatsApp() {
+  if (!pendingWhatsAppUrl) {
+    alert("Link WhatsApp belum tersedia. Silakan coba checkout lagi ya.");
+    return;
+  }
+  const waWindow = window.open(pendingWhatsAppUrl, "_blank");
+  if (!waWindow) {
+    alert("WhatsApp tidak bisa dibuka. Izinkan pop-up browser, lalu coba lagi.");
+    return;
+  }
+  tutupPopup();
+  pendingWhatsAppUrl = "";
+}
+
 function checkout() {
   if (!cart || Object.keys(cart).length === 0) {
     alert("Pilih menu dulu ya!");
@@ -278,7 +294,7 @@ function checkout() {
     return `${item.qty}x ${item.nama}${opsi} - Rp ${(item.harga * item.qty).toLocaleString("id-ID")}`;
   }).join("\n");
   const pesan = `Halo OZUKA! Order ${meja} - ${nama}\n${detailItems}\nTotal: Rp ${total.toLocaleString("id-ID")}\nCatatan: ${catatan}`;
-  const waWindow = window.open("https://wa.me/" + NO_WA + "?text=" + encodeURIComponent(pesan), "_blank");
+  pendingWhatsAppUrl = "https://wa.me/" + NO_WA + "?text=" + encodeURIComponent(pesan);
 
   // Simpan pesanan dahulu ke Firebase; riwayat dibaca ulang secara realtime dari node yang sama.
   if (!db) {
@@ -316,7 +332,6 @@ function checkout() {
   updateCart();
   render();
   renderCustomerOrderStatus();
-  if (!waWindow) alert("Izinkan pop-up browser agar WhatsApp bisa terbuka.");
 }
 async function cetakBluetooth() {
   if (Object.keys(cart).length === 0) {
