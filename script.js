@@ -698,6 +698,8 @@ if (!IS_ADMIN) {
 } else {
   let badge = document.getElementById('adminBadge');
   if (badge) badge.style.display = 'block';
+  let printBtn = document.getElementById('btnPrint');
+  if (printBtn) printBtn.classList.add('show');
 }
 
 // Tombol titik admin sudah ditangani oleh onclick="cekPin()" di HTML.
