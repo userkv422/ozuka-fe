@@ -520,12 +520,31 @@ function pilihOrderCetak(firebaseKey) {
 function renderRiwayat() {
   const box = document.getElementById('riwayat');
   if (!box) return;
-  if (!riwayatOrder.length) {
-    box.innerHTML = '<p>Belum ada pesanan.</p>';
+
+  // Tampilan Admin hanya memuat pesanan 24 jam terakhir.
+  // Data lengkap tetap berada di riwayatOrder dan Firebase tidak diubah.
+  const batasWaktu = 24 * 60 * 60 * 1000;
+  const sekarang = Date.now();
+  const daftarTerbaru = riwayatOrder
+    .filter(o => {
+      const waktuOrder = Number(o.timestamp);
+      return Number.isFinite(waktuOrder) && waktuOrder > 0 &&
+        waktuOrder <= sekarang && (sekarang - waktuOrder) < batasWaktu;
+    })
+    .slice()
+    .reverse();
+
+  if (selectedOrderKeyForPrint && !daftarTerbaru.some(o => o.firebaseKey === selectedOrderKeyForPrint)) {
+    selectedOrderKeyForPrint = "";
+  }
+
+  if (!daftarTerbaru.length) {
+    box.innerHTML = '<p>Belum ada pesanan dalam 24 jam terakhir.</p>';
     renderCustomerOrderStatus();
     return;
   }
-  const daftar = riwayatOrder.slice().reverse().map(o => {
+
+  const daftar = daftarTerbaru.map(o => {
     const selesai = o.status === 'Selesai';
     const terpilih = selectedOrderKeyForPrint === o.firebaseKey;
     const tombolSelesai = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
@@ -539,9 +558,14 @@ function renderRiwayat() {
   const tombolCetak = IS_ADMIN
     ? `<button onclick="cetakStrukOrderBluetooth(selectedOrderKeyForPrint)" ${selectedOrderKeyForPrint ? '' : 'disabled'} style="width:100%;background:${selectedOrderKeyForPrint ? '#123F1B' : '#999'};color:white;border:none;padding:11px 12px;border-radius:8px;margin:8px 0;font-weight:bold">${selectedOrderKeyForPrint ? '🖨️ Cetak Pesanan Terpilih' : 'Pilih satu pesanan untuk dicetak'}</button>`
     : '';
-  box.innerHTML = tombolCetak + daftar;
+  box.innerHTML = '<p style="font-size:12px;color:#777">Menampilkan pesanan 24 jam terakhir. Arsip lama tetap tersimpan di Firebase.</p>' + tombolCetak + daftar;
   renderCustomerOrderStatus();
 }
+
+// Perbarui tampilan berkala agar pesanan otomatis hilang setelah melewati 24 jam.
+setInterval(() => {
+  if (IS_ADMIN) renderRiwayat();
+}, 60 * 1000);
 
 async function hapusSatuOrder(firebaseKey) {
   if (!IS_ADMIN) return;
