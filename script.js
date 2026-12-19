@@ -628,9 +628,16 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
   const items = Array.isArray(o.items) ? o.items : [];
   if (!items.length) { alert("Detail item pesanan ini tidak tersedia."); return; }
 
-  let isi = "        OZUKA-FE\n          Bandung\n";
+  const tanggalPesanan = o.timestamp ? new Date(Number(o.timestamp)) : new Date(o.waktu || "");
+  const tanggalStruk = Number.isNaN(tanggalPesanan.getTime())
+    ? "-"
+    : tanggalPesanan.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric" });
+  const jamStruk = Number.isNaN(tanggalPesanan.getTime())
+    ? "-"
+    : tanggalPesanan.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  let isi = "        OZUKA-FE\n          Cianjur\n";
   isi += "--------------------------------\n";
-  isi += `Order #${o.no}\nNama: ${o.nama || "Customer"}\n${o.meja || "-"}\nWaktu: ${o.waktu || "-"}\n`;
+  isi += `Order #${o.no}\nNama: ${o.nama || "Customer"}\n${o.meja || "-"}\nTanggal: ${tanggalStruk}\nJam: ${jamStruk}\n`;
   isi += "--------------------------------\n";
   for (const item of items) {
     const qty = Number(item.qty || 0);
