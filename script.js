@@ -19,7 +19,6 @@ if (window.firebase && typeof firebase.initializeApp === 'function') {
 
 const NO_WA = "6288809391903";
 let IS_ADMIN = new URLSearchParams(window.location.search).has('oz-adm');
-document.body.classList.toggle('admin-mode', IS_ADMIN);
 const IMG_MIE = "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300";
 const IMG_NASI = "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300";
 const IMG_AYAM = "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=300";
@@ -169,7 +168,6 @@ let pilihEs = {};
 let page = 1;
 let perPage = 4;
 let katAktif = 'Minuman';
-let kataPencarianMenu = '';
 let riwayatOrder = [];
 let nomorOrder = 1;
 
@@ -196,22 +194,7 @@ function pilih(type, id, val, el) {
   el.classList.add('active');
 }
 
-function cariMenu(teks) {
-  kataPencarianMenu = String(teks || '').trim().toLocaleLowerCase('id-ID');
-  page = 1;
-  render();
-}
-
 function getFiltered() {
-  if (kataPencarianMenu) {
-    return menus.filter(m => {
-      const nama = String(m.nama || '').toLocaleLowerCase('id-ID');
-      const deskripsi = String(m.desc || '').toLocaleLowerCase('id-ID');
-      const kategori = String(m.kat || '').toLocaleLowerCase('id-ID');
-      return nama.includes(kataPencarianMenu) || deskripsi.includes(kataPencarianMenu) || kategori.includes(kataPencarianMenu);
-    });
-  }
-
   let k = katAktif.toLowerCase().replace(/\s/g,'');
   return menus.filter(m => {
     let mk = String(m.kat || '').toLowerCase().replace(/\s/g,'');
@@ -224,17 +207,15 @@ function render() {
   let filtered = getFiltered();
   let start = (page - 1) * perPage;
   let show = filtered.slice(start, start + perPage);
-  document.getElementById('menu').innerHTML = show.length ? show.map(m => {
+  document.getElementById('menu').innerHTML = show.map(m => {
     let opsi = m.kat == 'Minuman' ? `<div class="label">Gula: ` + chipGroup(m.id, 'gula', ['Normal Sugar', 'Less Sugar', 'No Sugar', 'Extra Sugar']) + `</div><div class="label">Es: ` + chipGroup(m.id, 'es', ['Normal Ice', 'Less Ice', 'No Ice', 'Extra Ice']) + `</div>` : '';
     let tombol = '<button class="add" onclick="add(\'' + m.id + '\')">+ Tambah</button>';
     if (m.stok <= 0) {
       tombol = `<button class="add" disabled style="background:#ccc !important; color:#888 !important; cursor:not-allowed;">HABIS</button>`;
     }
     return `<div class="card"><img src="${m.img}" alt="${m.nama}"><h3>${m.nama}</h3><p class="desc">${m.desc}</p><b>Rp ${m.harga.toLocaleString('id-ID')}</b>${opsi}${tombol}</div>`;
-  }).join('') : '<p class="menu-empty">Menu tidak ditemukan. Coba kata kunci lain.</p>';
-  document.getElementById('pageInfo').innerText = filtered.length
-    ? (kataPencarianMenu ? filtered.length + " menu ditemukan" : "Halaman " + page + " dari " + Math.ceil(filtered.length / perPage))
-    : "0 menu ditemukan";
+  }).join('');
+  document.getElementById('pageInfo').innerText = "Halaman " + page + " dari " + Math.ceil(filtered.length / perPage);
   updateCart();
   renderRiwayat();
 }
@@ -548,7 +529,7 @@ function renderRiwayat() {
     .filter(o => {
       const waktuOrder = Number(o.timestamp);
       return Number.isFinite(waktuOrder) && waktuOrder > 0 &&
-        Math.abs(sekarang - waktuOrder) < batasWaktu;
+        waktuOrder <= sekarang && (sekarang - waktuOrder) < batasWaktu;
     })
     .slice()
     .reverse();
@@ -569,8 +550,7 @@ function renderRiwayat() {
     const tombolSelesai = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
     const tombolHapus = IS_ADMIN ? `<button onclick="event.stopPropagation();hapusSatuOrder('${o.firebaseKey}')" style="background:#d93025;color:white;border:none;padding:8px 12px;border-radius:8px;margin:6px 0 0 6px">🗑️ Hapus Pesanan Ini</button>` : '';
     const tombol = tombolSelesai + tombolHapus;
-    const itemOrder = Array.isArray(o.items) ? o.items : Object.values(o.items || {});
-    const isi = itemOrder.map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
+    const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
     return `<div onclick="pilihOrderCetak('${o.firebaseKey}')" style="cursor:pointer;border:2px solid ${terpilih ? '#123F1B' : '#ddd'};background:${terpilih ? '#edf5e9' : '#fff'};padding:10px;border-radius:10px;margin:8px 0">
       <b>${terpilih ? '🔘 ' : '⚪ '}Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}
     </div>`;
@@ -591,7 +571,7 @@ async function hapusSatuOrder(firebaseKey) {
   if (!IS_ADMIN) return;
   const order = riwayatOrder.find(o => o.firebaseKey === firebaseKey);
   if (!order) { alert("Pesanan tidak ditemukan."); return; }
-  if (!(await window.confirm(`Hapus Order #${order.no} atas nama ${order.nama || "Customer"}? Pesanan lain tidak akan terhapus.`))) return;
+  if (!confirm(`Hapus Order #${order.no} atas nama ${order.nama || "Customer"}? Pesanan lain tidak akan terhapus.`)) return;
   if (!db) { alert("Koneksi database tidak tersedia. Riwayat tidak dihapus."); return; }
   try {
     await db.ref("orders/" + firebaseKey).remove();
@@ -785,33 +765,18 @@ if (savedRiwayat) {
 let savedNomor = localStorage.getItem('ozuka_nomor');
 if (savedNomor) { nomorOrder = parseInt(savedNomor); }
 
-function pindahHalaman(nama, tombolAktif) {
-  // Aktifkan tombol navigasi yang dipilih tanpa bergantung pada global event.
+function pindahHalaman(nama) {
+  // ganti warna tombol yang aktif
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  if (tombolAktif) tombolAktif.classList.add('active');
+  event.target.classList.add('active');
 
-  const halamanMenu = nama === 'menu';
-  const halamanStock = nama === 'stock';
-  const halamanRiwayat = nama === 'riwayat';
+  // sembunyiin / munculin halaman
+  document.getElementById('page-riwayat').style.display = nama === 'riwayat' ? 'block' : 'none';
+  document.getElementById('page-stock').style.display = nama === 'stock' ? 'block' : 'none';
 
-  const pageRiwayat = document.getElementById('page-riwayat');
-  const pageStock = document.getElementById('page-stock');
-  const menu = document.getElementById('menu');
-  const kategori = document.querySelector('.kat-bar');
-  const pencarian = document.querySelector('.menu-search-wrap');
-  const panelAdmin = document.getElementById('panelAdmin');
-
-  if (pageRiwayat) pageRiwayat.style.display = halamanRiwayat ? 'block' : 'none';
-  if (pageStock) pageStock.style.display = halamanStock ? 'block' : 'none';
-  if (menu) menu.style.display = halamanMenu ? '' : 'none';
-  if (kategori) kategori.style.display = halamanMenu ? 'flex' : 'none';
-  if (pencarian) pencarian.style.display = halamanMenu ? '' : 'none';
-  if (panelAdmin) panelAdmin.style.display = halamanMenu ? '' : 'none';
-
-  if (halamanRiwayat) {
-    renderRiwayat();
-    renderCustomerOrderStatus();
-  }
+  // menu-nya: muncul cuma kalau pencet Menu
+  document.querySelector('.kat-bar').style.display = nama === 'menu' ? 'flex' : 'none';
+  document.getElementById('menu').style.display = nama === 'menu' ? '' : 'none';
 }
 
 function tampilStock() {
@@ -853,11 +818,8 @@ if (!IS_ADMIN) {
   if (ps) ps.style.display = 'none';
   if (pr) pr.style.display = 'none';
 } else {
-  document.body.classList.add('admin-mode');
-  let navBtns = document.querySelectorAll('.nav-btn');
-  navBtns.forEach(btn => { btn.style.removeProperty('display'); });
   let badge = document.getElementById('adminBadge');
-  if (badge) badge.style.setProperty('display', 'block', 'important');
+  if (badge) badge.style.display = 'block';
   let printBtn = document.getElementById('btnPrint');
   if (printBtn) {
     printBtn.classList.add('show');
@@ -886,98 +848,12 @@ function tutupPin() {
   document.getElementById('pin-modal').style.display = 'none';
 }
 
-function aktifkanModeAdmin() {
-  IS_ADMIN = true;
-  document.body.classList.add('admin-mode');
-
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.style.removeProperty('display');
-  });
-
-  const badge = document.getElementById('adminBadge');
-  if (badge) badge.style.setProperty('display', 'block', 'important');
-
-  const printBtn = document.getElementById('btnPrint');
-  if (printBtn) {
-    printBtn.classList.add('show');
-    printBtn.style.setProperty('display', 'block', 'important');
-    printBtn.style.visibility = 'visible';
-  }
-
-  const stockPage = document.getElementById('page-stock');
-  const historyPage = document.getElementById('page-riwayat');
-  if (stockPage) stockPage.style.display = 'none';
-  if (historyPage) historyPage.style.display = 'none';
-
-  tampilStock();
-  tampilAdminPanel();
-  renderOrders();
-  renderRiwayat();
-}
-
 function kirimPin() {
   var pin = document.getElementById('pin-input').value;
   tutupPin();
   if (pin === '778878') {
-    aktifkanModeAdmin();
+    window.location.href = window.location.pathname + '?oz-adm';
   } else if (pin !== '') {
     alert('PIN salah! ❌');
   }
 }
-
-
-// --- DIALOG OZUKA: mengganti alert/confirm bawaan browser ---
-function buatDialogOzuka() {
-  let overlay = document.getElementById("ozuka-dialog");
-  if (overlay) return overlay;
-  overlay = document.createElement("div");
-  overlay.id = "ozuka-dialog";
-  overlay.className = "ozuka-dialog-overlay";
-  overlay.innerHTML = `
-    <section class="ozuka-dialog-card" role="dialog" aria-modal="true" aria-labelledby="ozuka-dialog-title">
-      <div class="ozuka-dialog-mark">O</div>
-      <h2 id="ozuka-dialog-title">OZUKA-FE</h2>
-      <p id="ozuka-dialog-message"></p>
-      <div class="ozuka-dialog-actions">
-        <button type="button" id="ozuka-dialog-cancel" class="ozuka-dialog-secondary">Batal</button>
-        <button type="button" id="ozuka-dialog-ok" class="ozuka-dialog-primary">Mengerti</button>
-      </div>
-    </section>`;
-  document.body.appendChild(overlay);
-  return overlay;
-}
-
-function ozukaAlert(message) {
-  const overlay = buatDialogOzuka();
-  overlay.querySelector("#ozuka-dialog-title").textContent = "Informasi";
-  overlay.querySelector("#ozuka-dialog-message").textContent = String(message ?? "");
-  overlay.querySelector("#ozuka-dialog-cancel").style.display = "none";
-  const ok = overlay.querySelector("#ozuka-dialog-ok");
-  ok.textContent = "Mengerti";
-  ok.onclick = () => { overlay.classList.remove("show"); };
-  overlay.classList.add("show");
-}
-
-function ozukaConfirm(message) {
-  const overlay = buatDialogOzuka();
-  overlay.querySelector("#ozuka-dialog-title").textContent = "Konfirmasi";
-  overlay.querySelector("#ozuka-dialog-message").textContent = String(message ?? "");
-  const cancel = overlay.querySelector("#ozuka-dialog-cancel");
-  const ok = overlay.querySelector("#ozuka-dialog-ok");
-  cancel.style.display = "";
-  ok.textContent = "Ya, lanjutkan";
-  overlay.classList.add("show");
-  return new Promise(resolve => {
-    const selesai = hasil => {
-      overlay.classList.remove("show");
-      cancel.onclick = null;
-      ok.onclick = null;
-      resolve(hasil);
-    };
-    cancel.onclick = () => selesai(false);
-    ok.onclick = () => selesai(true);
-  });
-}
-
-window.alert = ozukaAlert;
-window.confirm = ozukaConfirm;
