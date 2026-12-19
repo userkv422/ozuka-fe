@@ -169,6 +169,7 @@ let pilihEs = {};
 let page = 1;
 let perPage = 4;
 let katAktif = 'Minuman';
+let kataPencarianMenu = '';
 let riwayatOrder = [];
 let nomorOrder = 1;
 
@@ -195,7 +196,22 @@ function pilih(type, id, val, el) {
   el.classList.add('active');
 }
 
+function cariMenu(teks) {
+  kataPencarianMenu = String(teks || '').trim().toLocaleLowerCase('id-ID');
+  page = 1;
+  render();
+}
+
 function getFiltered() {
+  if (kataPencarianMenu) {
+    return menus.filter(m => {
+      const nama = String(m.nama || '').toLocaleLowerCase('id-ID');
+      const deskripsi = String(m.desc || '').toLocaleLowerCase('id-ID');
+      const kategori = String(m.kat || '').toLocaleLowerCase('id-ID');
+      return nama.includes(kataPencarianMenu) || deskripsi.includes(kataPencarianMenu) || kategori.includes(kataPencarianMenu);
+    });
+  }
+
   let k = katAktif.toLowerCase().replace(/\s/g,'');
   return menus.filter(m => {
     let mk = String(m.kat || '').toLowerCase().replace(/\s/g,'');
@@ -208,15 +224,17 @@ function render() {
   let filtered = getFiltered();
   let start = (page - 1) * perPage;
   let show = filtered.slice(start, start + perPage);
-  document.getElementById('menu').innerHTML = show.map(m => {
+  document.getElementById('menu').innerHTML = show.length ? show.map(m => {
     let opsi = m.kat == 'Minuman' ? `<div class="label">Gula: ` + chipGroup(m.id, 'gula', ['Normal Sugar', 'Less Sugar', 'No Sugar', 'Extra Sugar']) + `</div><div class="label">Es: ` + chipGroup(m.id, 'es', ['Normal Ice', 'Less Ice', 'No Ice', 'Extra Ice']) + `</div>` : '';
     let tombol = '<button class="add" onclick="add(\'' + m.id + '\')">+ Tambah</button>';
     if (m.stok <= 0) {
       tombol = `<button class="add" disabled style="background:#ccc !important; color:#888 !important; cursor:not-allowed;">HABIS</button>`;
     }
     return `<div class="card"><img src="${m.img}" alt="${m.nama}"><h3>${m.nama}</h3><p class="desc">${m.desc}</p><b>Rp ${m.harga.toLocaleString('id-ID')}</b>${opsi}${tombol}</div>`;
-  }).join('');
-  document.getElementById('pageInfo').innerText = "Halaman " + page + " dari " + Math.ceil(filtered.length / perPage);
+  }).join('') : '<p class="menu-empty">Menu tidak ditemukan. Coba kata kunci lain.</p>';
+  document.getElementById('pageInfo').innerText = filtered.length
+    ? (kataPencarianMenu ? filtered.length + " menu ditemukan" : "Halaman " + page + " dari " + Math.ceil(filtered.length / perPage))
+    : "0 menu ditemukan";
   updateCart();
   renderRiwayat();
 }
