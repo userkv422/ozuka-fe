@@ -630,18 +630,18 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
 
   let isi = "        OZUKA-FE\n          Bandung\n";
   isi += "--------------------------------\n";
-  isi += \`Order #\${o.no}\nNama: \${o.nama || "Customer"}\n\${o.meja || "-"}\nWaktu: \${o.waktu || "-"}\n\`;
+  isi += `Order #${o.no}\nNama: ${o.nama || "Customer"}\n${o.meja || "-"}\nWaktu: ${o.waktu || "-"}\n`;
   isi += "--------------------------------\n";
   for (const item of items) {
     const qty = Number(item.qty || 0);
     const harga = Number(item.harga || 0);
-    isi += \`\${item.nama || "Menu"} x\${qty}\n\`;
-    if (item.gula && item.gula !== "-") isi += \`  \${item.gula} - \${item.es || "-"}\n\`;
-    isi += \`  Rp \${(harga * qty).toLocaleString("id-ID")}\n\`;
+    isi += `${item.nama || "Menu"} x${qty}\n`;
+    if (item.gula && item.gula !== "-") isi += `  ${item.gula} - ${item.es || "-"}\n`;
+    isi += `  Rp ${(harga * qty).toLocaleString("id-ID")}\n`;
   }
   isi += "--------------------------------\n";
-  isi += \`TOTAL: Rp \${Number(o.total || 0).toLocaleString("id-ID")}\n\`;
-  if (o.catatan && o.catatan !== "-") isi += \`Catatan: \${o.catatan}\n\`;
+  isi += `TOTAL: Rp ${Number(o.total || 0).toLocaleString("id-ID")}\n`;
+  if (o.catatan && o.catatan !== "-") isi += `Catatan: ${o.catatan}\n`;
   isi += "--------------------------------\nTerima Kasih!\n\n\n\n";
 
   try {
@@ -670,7 +670,7 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
       if (charToUse.properties.writeWithoutResponse) await charToUse.writeValueWithoutResponse(chunk);
       else await charToUse.writeValue(chunk);
     }
-    alert(\`Struk Order #\${o.no} berhasil dikirim ke printer!\`);
+    alert(`Struk Order #${o.no} berhasil dikirim ke printer!`);
   } catch (e) {
     alert("Gagal mencetak / koneksi dibatalkan: " + e.message);
   }
