@@ -499,6 +499,15 @@ function renderRiwayat() {
 function renderCustomerOrderStatus() {
   const box = document.getElementById("customerOrderStatus");
   if (!box) return;
+
+  // Status pesanan pribadi hanya untuk pelanggan, bukan tampilan admin/kasir.
+  if (IS_ADMIN) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  box.style.display = "";
+
   const key = localStorage.getItem("ozuka_last_order");
   const order = key ? riwayatOrder.find(o => o.firebaseKey === key) : null;
   const batasWaktu = 24 * 60 * 60 * 1000; // Status customer aktif selama 1 hari
