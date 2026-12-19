@@ -7,8 +7,15 @@ const firebaseConfig = {
   messagingSenderId: "199268087560",
   appId: "1:199268087560:web:b2fc733d0fbc59a51bdebd"
 };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+let db = null;
+if (window.firebase && typeof firebase.initializeApp === 'function') {
+  try {
+    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+  } catch (error) {
+    console.warn('Firebase tidak tersedia; menu tetap ditampilkan dari data lokal.', error);
+  }
+}
 
 const NO_WA = "6288809391903";
 let IS_ADMIN = new URLSearchParams(window.location.search).has('oz-adm');
@@ -115,17 +122,22 @@ let menus = [
 ];
 
 // --- SYNC FIREBASE ---
-db.ref('menus').on('value', (snap) => {
-  let data = snap.val();
-  if (data) {
-    menus = Array.isArray(data) ? data : Object.values(data);
-    render();
-  } else {
-    db.ref('menus').set(menus);
-  }
-});// kalo admin edit, panggil ini
+if (db) {
+  db.ref('menus').on('value', (snap) => {
+    let data = snap.val();
+    if (data) {
+      menus = Array.isArray(data) ? data : Object.values(data);
+      render();
+    } else {
+      db.ref('menus').set(menus);
+    }
+  }, (error) => {
+    console.warn('Gagal membaca menu dari Firebase. Menampilkan menu lokal.', error);
+  });
+}
+// kalo admin edit, panggil ini
 function simpanKeFirebase() {
-  db.ref('menus').set(menus);
+  if (db) db.ref('menus').set(menus);
 }
 
 let cart = {};
