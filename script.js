@@ -819,8 +819,11 @@ if (!IS_ADMIN) {
   if (ps) ps.style.display = 'none';
   if (pr) pr.style.display = 'none';
 } else {
+  document.body.classList.add('admin-mode');
+  let navBtns = document.querySelectorAll('.nav-btn');
+  navBtns.forEach(btn => { btn.style.removeProperty('display'); });
   let badge = document.getElementById('adminBadge');
-  if (badge) badge.style.display = 'block';
+  if (badge) badge.style.setProperty('display', 'block', 'important');
   let printBtn = document.getElementById('btnPrint');
   if (printBtn) {
     printBtn.classList.add('show');
@@ -853,7 +856,9 @@ function kirimPin() {
   var pin = document.getElementById('pin-input').value;
   tutupPin();
   if (pin === '778878') {
-    window.location.href = window.location.pathname + '?oz-adm';
+    const url = new URL(window.location.href);
+    url.searchParams.set('oz-adm', '1');
+    window.location.assign(url.toString());
   } else if (pin !== '') {
     alert('PIN salah! ❌');
   }
