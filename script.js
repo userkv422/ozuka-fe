@@ -818,6 +818,9 @@ if (!IS_ADMIN) {
   if (ps) ps.style.display = 'none';
   if (pr) pr.style.display = 'none';
 } else {
+  let btns = document.querySelectorAll('.nav-btn');
+  if (btns[1]) btns[1].style.display = '';
+  if (btns[2]) btns[2].style.display = '';
   let badge = document.getElementById('adminBadge');
   if (badge) badge.style.display = 'block';
   let printBtn = document.getElementById('btnPrint');
