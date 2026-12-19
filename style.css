@@ -373,3 +373,8 @@ textarea {
   from { opacity: 0; transform: translateY(8px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* Navigasi Stock dan Riwayat hanya untuk admin. */
+body:not(.admin-mode) .nav-page .nav-btn:nth-child(n+2) { display: none !important; }
+body:not(.admin-mode) #page-stock,
+body:not(.admin-mode) #page-riwayat { display: none !important; }
