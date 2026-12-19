@@ -256,42 +256,56 @@ function checkout() {
     return;
   }
 
-  let items = Object.entries(cart).map(([id, q]) => {
-    let m = menus.find(x => x.id == id);
-    return { nama: m.nama, harga: m.harga, qty: q };
-  });
-  let total = items.reduce((s, x) => s + x.harga * x.qty, 0);
-  let nama = document.getElementById('nama')?.value || "Customer";
-  let catatan = document.getElementById('catatan')?.value || "";
-  let meja = new URLSearchParams(location.search).get('meja') || "1";
+  // Kunci keranjang berbentuk id|gula|es, jadi ambil ID sebelum mencari menu.
+  const items = Object.entries(cart).map(([key, qty]) => {
+    const [id, gula = "-", es = "-"] = key.split("|");
+    const menu = menus.find(x => String(x.id) === String(id));
+    if (!menu) return null;
+    return { id: menu.id, nama: menu.nama, harga: Number(menu.harga) || 0, qty, gula, es };
+  }).filter(Boolean);
 
-  // 1. KIRIM KE FIREBASE - BIAR MASUK DAPUR
-  db.ref('orders').push({
-    meja: meja,
-    nama: nama,
-    catatan: catatan,
-    items: items,
-    total: total,
-    status: 'baru',
-    waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-    timestamp: Date.now()
-  });
+  if (!items.length) {
+    alert("Menu di keranjang tidak ditemukan. Silakan pilih ulang ya!");
+    return;
+  }
 
-  // 2. TETAP KIRIM KE WHATSAPP (yang lama kamu, jangan dihapus)
-  let pesan = `Halo OZUKA! Order Meja ${meja} - ${nama}\n` + items.map(x => `${x.qty}x ${x.nama} - Rp ${x.harga * x.qty}`).join("\n") + `\nTotal: Rp ${total}\nCatatan: ${catatan}`;
-  window.open("https://wa.me/62882000026275?text=" + encodeURIComponent(pesan));
+  const total = items.reduce((sum, item) => sum + item.harga * item.qty, 0);
+  const nama = document.getElementById("nama")?.value?.trim() || "Customer";
+  const catatan = document.getElementById("catatan")?.value?.trim() || "-";
+  const meja = new URLSearchParams(location.search).get("meja") || "1";
+  const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
-  alert("✅ Order terkirim ke dapur! Meja " + meja);
-  // SAVE STOK - KURANGIN STOK SESUAI ORDER
-  items.forEach(it => {
-    let m = menus.find(x => x.nama === it.nama);
-    if (m) { m.stok = Math.max(0, (m.stok ?? 999) - it.qty); }
+  // Siapkan WhatsApp langsung dari aksi klik agar tidak mudah diblokir browser.
+  const detailItems = items.map(item => {
+    const opsi = item.gula !== "-" ? ` (Gula: ${item.gula}, Es: ${item.es})` : "";
+    return `${item.qty}x ${item.nama}${opsi} - Rp ${(item.harga * item.qty).toLocaleString("id-ID")}`;
+  }).join("\n");
+  const pesan = `Halo OZUKA! Order Meja ${meja} - ${nama}\n${detailItems}\nTotal: Rp ${total.toLocaleString("id-ID")}\nCatatan: ${catatan}`;
+  const waUrl = "https://wa.me/" + NO_WA + "?text=" + encodeURIComponent(pesan);
+  const waWindow = window.open(waUrl, "_blank");
+
+  // Simpan ke Firebase jika koneksi tersedia; WhatsApp tetap berjalan tanpa Firebase.
+  if (db) {
+    db.ref("orders").push({
+      meja, nama, catatan, items, total,
+      status: "baru",
+      waktu,
+      timestamp: Date.now()
+    }).catch(error => console.warn("Gagal menyimpan order ke Firebase:", error));
+  }
+
+  // Kurangi stok lokal dan sinkronkan bila Firebase tersedia.
+  items.forEach(item => {
+    const menu = menus.find(x => x.id === item.id);
+    if (menu) menu.stok = Math.max(0, (menu.stok ?? 999) - item.qty);
   });
   saveStok();
-  tampilStock();
+  if (typeof tampilStock === "function") tampilStock();
+
+  alert(waWindow ? "✅ Pesanan disiapkan. Lanjutkan kirim pesan di WhatsApp ya!" : "Pesanan sudah disiapkan. Jika WhatsApp tidak terbuka, izinkan pop-up lalu coba lagi.");
   cart = {};
-  if (typeof renderGrid === 'function') renderGrid();
-  if (typeof renderCart === 'function') renderCart();
+  updateCart();
+  render();
 }
 
 async function cetakBluetooth() {
