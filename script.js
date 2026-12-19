@@ -520,36 +520,15 @@ function pilihOrderCetak(firebaseKey) {
 function renderRiwayat() {
   const box = document.getElementById('riwayat');
   if (!box) return;
-
-  // Tampilan Admin hanya memuat pesanan 24 jam terakhir.
-  // Data lengkap tetap berada di riwayatOrder dan Firebase tidak diubah.
-  const batasWaktu = 24 * 60 * 60 * 1000;
-  const sekarang = Date.now();
-  const daftarTerbaru = riwayatOrder
-    .filter(o => {
-      const waktuOrder = Number(o.timestamp);
-      return Number.isFinite(waktuOrder) && waktuOrder > 0 &&
-        waktuOrder <= sekarang && (sekarang - waktuOrder) < batasWaktu;
-    })
-    .slice()
-    .reverse();
-
-  if (selectedOrderKeyForPrint && !daftarTerbaru.some(o => o.firebaseKey === selectedOrderKeyForPrint)) {
-    selectedOrderKeyForPrint = "";
-  }
-
-  if (!daftarTerbaru.length) {
-    box.innerHTML = '<p>Belum ada pesanan dalam 24 jam terakhir.</p>';
+  if (!riwayatOrder.length) {
+    box.innerHTML = '<p>Belum ada pesanan.</p>';
     renderCustomerOrderStatus();
     return;
   }
-
-  const daftar = daftarTerbaru.map(o => {
+  const daftar = riwayatOrder.slice().reverse().map(o => {
     const selesai = o.status === 'Selesai';
     const terpilih = selectedOrderKeyForPrint === o.firebaseKey;
-    const tombolSelesai = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
-    const tombolHapus = IS_ADMIN ? `<button onclick="event.stopPropagation();hapusSatuOrder('${o.firebaseKey}')" style="background:#d93025;color:white;border:none;padding:8px 12px;border-radius:8px;margin:6px 0 0 6px">🗑️ Hapus Pesanan Ini</button>` : '';
-    const tombol = tombolSelesai + tombolHapus;
+    const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
     const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
     return `<div onclick="pilihOrderCetak('${o.firebaseKey}')" style="cursor:pointer;border:2px solid ${terpilih ? '#123F1B' : '#ddd'};background:${terpilih ? '#edf5e9' : '#fff'};padding:10px;border-radius:10px;margin:8px 0">
       <b>${terpilih ? '🔘 ' : '⚪ '}Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}
@@ -558,29 +537,8 @@ function renderRiwayat() {
   const tombolCetak = IS_ADMIN
     ? `<button onclick="cetakStrukOrderBluetooth(selectedOrderKeyForPrint)" ${selectedOrderKeyForPrint ? '' : 'disabled'} style="width:100%;background:${selectedOrderKeyForPrint ? '#123F1B' : '#999'};color:white;border:none;padding:11px 12px;border-radius:8px;margin:8px 0;font-weight:bold">${selectedOrderKeyForPrint ? '🖨️ Cetak Pesanan Terpilih' : 'Pilih satu pesanan untuk dicetak'}</button>`
     : '';
-  box.innerHTML = '<p style="font-size:12px;color:#777">Menampilkan pesanan 24 jam terakhir. Arsip lama tetap tersimpan di Firebase.</p>' + tombolCetak + daftar;
+  box.innerHTML = tombolCetak + daftar;
   renderCustomerOrderStatus();
-}
-
-// Perbarui tampilan berkala agar pesanan otomatis hilang setelah melewati 24 jam.
-setInterval(() => {
-  if (IS_ADMIN) renderRiwayat();
-}, 60 * 1000);
-
-async function hapusSatuOrder(firebaseKey) {
-  if (!IS_ADMIN) return;
-  const order = riwayatOrder.find(o => o.firebaseKey === firebaseKey);
-  if (!order) { alert("Pesanan tidak ditemukan."); return; }
-  if (!confirm(`Hapus Order #${order.no} atas nama ${order.nama || "Customer"}? Pesanan lain tidak akan terhapus.`)) return;
-  if (!db) { alert("Koneksi database tidak tersedia. Riwayat tidak dihapus."); return; }
-  try {
-    await db.ref("orders/" + firebaseKey).remove();
-    if (selectedOrderKeyForPrint === firebaseKey) selectedOrderKeyForPrint = "";
-    alert(`Order #${order.no} berhasil dihapus.`);
-  } catch (error) {
-    console.error("Gagal menghapus pesanan:", error);
-    alert("Gagal menghapus pesanan. Periksa koneksi atau izin Firebase.");
-  }
 }
 
 function renderCustomerOrderStatus() {
@@ -670,16 +628,9 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
   const items = Array.isArray(o.items) ? o.items : [];
   if (!items.length) { alert("Detail item pesanan ini tidak tersedia."); return; }
 
-  const tanggalPesanan = o.timestamp ? new Date(Number(o.timestamp)) : new Date(o.waktu || "");
-  const tanggalStruk = Number.isNaN(tanggalPesanan.getTime())
-    ? "-"
-    : tanggalPesanan.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric" });
-  const jamStruk = Number.isNaN(tanggalPesanan.getTime())
-    ? "-"
-    : tanggalPesanan.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-  let isi = "        OZUKA-FE\n          Cianjur\n";
+  let isi = "        OZUKA-FE\n          Bandung\n";
   isi += "--------------------------------\n";
-  isi += `Order #${o.no}\nNama: ${o.nama || "Customer"}\n${o.meja || "-"}\nTanggal: ${tanggalStruk}\nJam: ${jamStruk}\n`;
+  isi += `Order #${o.no}\nNama: ${o.nama || "Customer"}\n${o.meja || "-"}\nWaktu: ${o.waktu || "-"}\n`;
   isi += "--------------------------------\n";
   for (const item of items) {
     const qty = Number(item.qty || 0);
@@ -818,9 +769,6 @@ if (!IS_ADMIN) {
   if (ps) ps.style.display = 'none';
   if (pr) pr.style.display = 'none';
 } else {
-  let btns = document.querySelectorAll('.nav-btn');
-  if (btns[1]) btns[1].style.display = '';
-  if (btns[2]) btns[2].style.display = '';
   let badge = document.getElementById('adminBadge');
   if (badge) badge.style.display = 'block';
   let printBtn = document.getElementById('btnPrint');
@@ -855,9 +803,7 @@ function kirimPin() {
   var pin = document.getElementById('pin-input').value;
   tutupPin();
   if (pin === '778878') {
-    const url = new URL(window.location.href);
-    url.searchParams.set('oz-adm', '1');
-    window.location.href = url.toString();
+    window.location.href = window.location.pathname + '?oz-adm';
   } else if (pin !== '') {
     alert('PIN salah! ❌');
   }
