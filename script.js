@@ -477,8 +477,17 @@ function renderCustomerOrderStatus() {
   if (!box) return;
   const key = localStorage.getItem("ozuka_last_order");
   const order = key ? riwayatOrder.find(o => o.firebaseKey === key) : null;
+  const batasWaktu = 24 * 60 * 60 * 1000; // Status customer aktif selama 1 hari
+  const sudahKedaluwarsa = order && order.timestamp && (Date.now() - Number(order.timestamp) >= batasWaktu);
+
+  if (sudahKedaluwarsa) {
+    localStorage.removeItem("ozuka_last_order");
+    box.innerHTML = '<p>Belum ada pesanan aktif di perangkat ini.</p>';
+    return;
+  }
+
   box.innerHTML = order
-    ? `<div class="orderList"><b>Status Pesanan Kamu</b><br>Order #${order.no} - ${order.nama}<br><b style="color:${order.status === 'Selesai' ? 'blue' : 'green'}">${order.status === 'Selesai' ? '🔵 Selesai, silakan diambil' : '🟢 Diterima, sedang disiapkan'}</b></div>`
+    ? `<div class="orderList"><b>Status Pesanan Kamu</b><br>Order #${order.no} - ${order.nama}<br><b style="color:${order.status === 'Selesai' ? 'blue' : 'green'}">${order.status === 'Selesai' ? '🔵 Selesai, silakan diambil' : '🟢 Diterima, sedang disiapkan'}</b><br><small>Status ditampilkan selama 1 hari sejak pemesanan.</small></div>`
     : '<p>Belum ada pesanan aktif di perangkat ini.</p>';
 }
 
