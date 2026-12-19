@@ -517,8 +517,9 @@ function renderRiwayat() {
   box.innerHTML = riwayatOrder.slice().reverse().map(o => {
     const selesai = o.status === 'Selesai';
     const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
+    const tombolCetak = IS_ADMIN ? `<br><button onclick="cetakStrukOrderBluetooth('${o.firebaseKey}')" style="background:#123F1B;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">🖨️ Cetak Struk</button>` : '';
     const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
-    return `<div class="orderList"><b>✅ Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}</div>`;
+    return `<div class="orderList"><b>✅ Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}${tombolCetak}</div>`;
   }).join('');
   renderCustomerOrderStatus();
 }
@@ -601,6 +602,61 @@ function printStruk(no) {
     <button onclick="window.print()">PRINT</button>
     </body></html>`
   );
+}
+
+
+async function cetakStrukOrderBluetooth(firebaseKey) {
+  const o = riwayatOrder.find(x => x.firebaseKey === firebaseKey);
+  if (!o) { alert("Data pesanan tidak ditemukan."); return; }
+  const items = Array.isArray(o.items) ? o.items : [];
+  if (!items.length) { alert("Detail item pesanan ini tidak tersedia."); return; }
+
+  let isi = "        OZUKA-FE\n          Bandung\n";
+  isi += "--------------------------------\n";
+  isi += \`Order #\${o.no}\nNama: \${o.nama || "Customer"}\n\${o.meja || "-"}\nWaktu: \${o.waktu || "-"}\n\`;
+  isi += "--------------------------------\n";
+  for (const item of items) {
+    const qty = Number(item.qty || 0);
+    const harga = Number(item.harga || 0);
+    isi += \`\${item.nama || "Menu"} x\${qty}\n\`;
+    if (item.gula && item.gula !== "-") isi += \`  \${item.gula} - \${item.es || "-"}\n\`;
+    isi += \`  Rp \${(harga * qty).toLocaleString("id-ID")}\n\`;
+  }
+  isi += "--------------------------------\n";
+  isi += \`TOTAL: Rp \${Number(o.total || 0).toLocaleString("id-ID")}\n\`;
+  if (o.catatan && o.catatan !== "-") isi += \`Catatan: \${o.catatan}\n\`;
+  isi += "--------------------------------\nTerima Kasih!\n\n\n\n";
+
+  try {
+    if (!navigator.bluetooth) {
+      alert("HP ini tidak mendukung Bluetooth Web. Coba buka di Chrome Android.");
+      return;
+    }
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb']
+    });
+    const server = await device.gatt.connect();
+    const services = await server.getPrimaryServices();
+    let charToUse = null;
+    for (const service of services) {
+      const chars = await service.getCharacteristics();
+      for (const ch of chars) {
+        if (ch.properties.write || ch.properties.writeWithoutResponse) { charToUse = ch; break; }
+      }
+      if (charToUse) break;
+    }
+    if (!charToUse) { alert("Printer terhubung, tetapi tidak ditemukan jalur cetak."); return; }
+    const data = new TextEncoder().encode(isi);
+    for (let i = 0; i < data.length; i += 20) {
+      const chunk = data.slice(i, i + 20);
+      if (charToUse.properties.writeWithoutResponse) await charToUse.writeValueWithoutResponse(chunk);
+      else await charToUse.writeValue(chunk);
+    }
+    alert(\`Struk Order #\${o.no} berhasil dikirim ke printer!\`);
+  } catch (e) {
+    alert("Gagal mencetak / koneksi dibatalkan: " + e.message);
+  }
 }
 
 function clearOrders() {
