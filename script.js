@@ -194,7 +194,22 @@ function pilih(type, id, val, el) {
   el.classList.add('active');
 }
 
+let kataKunciMenu = '';
+
+function cariMenu(value) {
+  kataKunciMenu = String(value || '').trim().toLowerCase();
+  page = 1;
+  render();
+}
+
 function getFiltered() {
+  if (kataKunciMenu) {
+    return menus.filter(m =>
+      [m.nama, m.desc, m.kat].some(teks =>
+        String(teks || '').toLowerCase().includes(kataKunciMenu)
+      )
+    );
+  }
   let k = katAktif.toLowerCase().replace(/\s/g,'');
   return menus.filter(m => {
     let mk = String(m.kat || '').toLowerCase().replace(/\s/g,'');
