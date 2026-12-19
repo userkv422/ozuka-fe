@@ -528,7 +528,9 @@ function renderRiwayat() {
   const daftar = riwayatOrder.slice().reverse().map(o => {
     const selesai = o.status === 'Selesai';
     const terpilih = selectedOrderKeyForPrint === o.firebaseKey;
-    const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
+    const tombolSelesai = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
+    const tombolHapus = IS_ADMIN ? `<button onclick="event.stopPropagation();hapusSatuOrder('${o.firebaseKey}')" style="background:#d93025;color:white;border:none;padding:8px 12px;border-radius:8px;margin:6px 0 0 6px">🗑️ Hapus Pesanan Ini</button>` : '';
+    const tombol = tombolSelesai + tombolHapus;
     const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
     return `<div onclick="pilihOrderCetak('${o.firebaseKey}')" style="cursor:pointer;border:2px solid ${terpilih ? '#123F1B' : '#ddd'};background:${terpilih ? '#edf5e9' : '#fff'};padding:10px;border-radius:10px;margin:8px 0">
       <b>${terpilih ? '🔘 ' : '⚪ '}Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}
@@ -539,6 +541,22 @@ function renderRiwayat() {
     : '';
   box.innerHTML = tombolCetak + daftar;
   renderCustomerOrderStatus();
+}
+
+async function hapusSatuOrder(firebaseKey) {
+  if (!IS_ADMIN) return;
+  const order = riwayatOrder.find(o => o.firebaseKey === firebaseKey);
+  if (!order) { alert("Pesanan tidak ditemukan."); return; }
+  if (!confirm(`Hapus Order #${order.no} atas nama ${order.nama || "Customer"}? Pesanan lain tidak akan terhapus.`)) return;
+  if (!db) { alert("Koneksi database tidak tersedia. Riwayat tidak dihapus."); return; }
+  try {
+    await db.ref("orders/" + firebaseKey).remove();
+    if (selectedOrderKeyForPrint === firebaseKey) selectedOrderKeyForPrint = "";
+    alert(`Order #${order.no} berhasil dihapus.`);
+  } catch (error) {
+    console.error("Gagal menghapus pesanan:", error);
+    alert("Gagal menghapus pesanan. Periksa koneksi atau izin Firebase.");
+  }
 }
 
 function renderCustomerOrderStatus() {
