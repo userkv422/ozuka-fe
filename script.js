@@ -19,6 +19,7 @@ if (window.firebase && typeof firebase.initializeApp === 'function') {
 
 const NO_WA = "6288809391903";
 let IS_ADMIN = new URLSearchParams(window.location.search).has('oz-adm');
+document.body.classList.toggle('admin-mode', IS_ADMIN);
 const IMG_MIE = "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300";
 const IMG_NASI = "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300";
 const IMG_AYAM = "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=300";
