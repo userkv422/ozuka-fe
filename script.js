@@ -510,17 +510,34 @@ function teksStatusSelesai(order) {
   return dineIn ? '🔵 Sedang diantar ke meja' : '🔵 Selesai, silakan diambil';
 }
 
+let selectedOrderKeyForPrint = "";
+
+function pilihOrderCetak(firebaseKey) {
+  selectedOrderKeyForPrint = firebaseKey;
+  renderRiwayat();
+}
+
 function renderRiwayat() {
   const box = document.getElementById('riwayat');
   if (!box) return;
-  if (!riwayatOrder.length) { box.innerHTML = '<p>Belum ada pesanan.</p>'; renderCustomerOrderStatus(); return; }
-  box.innerHTML = riwayatOrder.slice().reverse().map(o => {
+  if (!riwayatOrder.length) {
+    box.innerHTML = '<p>Belum ada pesanan.</p>';
+    renderCustomerOrderStatus();
+    return;
+  }
+  const daftar = riwayatOrder.slice().reverse().map(o => {
     const selesai = o.status === 'Selesai';
-    const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
-    const tombolCetak = IS_ADMIN ? `<br><button onclick="cetakStrukOrderBluetooth('${o.firebaseKey}')" style="background:#123F1B;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">🖨️ Cetak Struk</button>` : '';
+    const terpilih = selectedOrderKeyForPrint === o.firebaseKey;
+    const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
     const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
-    return `<div class="orderList"><b>✅ Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}${tombolCetak}</div>`;
+    return `<div onclick="pilihOrderCetak('${o.firebaseKey}')" style="cursor:pointer;border:2px solid ${terpilih ? '#123F1B' : '#ddd'};background:${terpilih ? '#edf5e9' : '#fff'};padding:10px;border-radius:10px;margin:8px 0">
+      <b>${terpilih ? '🔘 ' : '⚪ '}Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}
+    </div>`;
   }).join('');
+  const tombolCetak = IS_ADMIN
+    ? `<button onclick="cetakStrukOrderBluetooth(selectedOrderKeyForPrint)" ${selectedOrderKeyForPrint ? '' : 'disabled'} style="width:100%;background:${selectedOrderKeyForPrint ? '#123F1B' : '#999'};color:white;border:none;padding:11px 12px;border-radius:8px;margin:8px 0;font-weight:bold">${selectedOrderKeyForPrint ? '🖨️ Cetak Pesanan Terpilih' : 'Pilih satu pesanan untuk dicetak'}</button>`
+    : '';
+  box.innerHTML = tombolCetak + daftar;
   renderCustomerOrderStatus();
 }
 
