@@ -288,7 +288,16 @@ function checkout() {
     const orderData = { meja, nama, catatan, items, total, status: "baru", waktu, timestamp };
     orderRef.set(orderData).then(() => {
       localStorage.setItem("ozuka_last_order", orderRef.key);
-      alert("Pesanan berhasil disimpan. Lanjutkan kirim pesan di WhatsApp ya!");
+      const detailBox = document.getElementById("detailOrder");
+      const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      if (detailBox) {
+        const rows = items.map(item => {
+          const option = item.gula !== "-" ? '<br><small>' + safe(item.gula) + ' · ' + safe(item.es) + '</small>' : "";
+          return '<div style="display:flex;justify-content:space-between;gap:10px;margin:7px 0"><span>' + item.qty + 'x ' + safe(item.nama) + option + '</span><b>Rp ' + (item.harga * item.qty).toLocaleString("id-ID") + '</b></div>';
+        }).join("");
+        detailBox.innerHTML = '<b>Atas nama ' + safe(nama) + '</b><br><small>' + safe(meja) + ' · ' + safe(waktu) + '</small><hr style="border:0;border-top:1px dashed #9aaa8a">' + rows + '<hr style="border:0;border-top:1px dashed #9aaa8a"><div style="display:flex;justify-content:space-between"><b>Total</b><b>Rp ' + total.toLocaleString("id-ID") + '</b></div>' + (catatan !== "-" ? '<small>Catatan: ' + safe(catatan) + '</small>' : "");
+      }
+      document.getElementById("popupSukses")?.classList.add("show");
       muatRiwayatOrder();
     }).catch(error => {
       console.error("Gagal menyimpan order ke Firebase:", error);
