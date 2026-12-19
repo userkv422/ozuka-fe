@@ -121,12 +121,31 @@ let menus = [
   { id: 128, kat: "Lain Lain", nama: "Ayam Charsiu per porsi", desc: "Ayam charsiu tambahan 1 porsi", harga: 10000, img: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=300" },
 ];
 
+// Foto lokal diprioritaskan agar URL lama di Firebase tidak menimpa foto baru.
+const FOTO_MENU_LOKAL = {
+  14: "bakmi-chilli-oil.jpg",
+  15: "bakmi-ayam-charsiu.jpg",
+  21: "nasi-telur-kecap-ebi.jpg",
+  22: "nasi-goreng-kecombrang.jpg",
+  24: "nasi-goreng-cabe-ijo.jpg",
+  25: "nasi-goreng-kunci.jpg",
+  31: "nasi-soto-ayam-betawi.jpg",
+  64: "ubee-stick.jpg"
+};
+function terapkanFotoMenu(data) {
+  const daftar = Array.isArray(data) ? data : Object.values(data || {});
+  return daftar.map(menu => ({
+    ...menu,
+    ...(FOTO_MENU_LOKAL[menu.id] ? { img: FOTO_MENU_LOKAL[menu.id] } : {})
+  }));
+}
+
 // --- SYNC FIREBASE ---
 if (db) {
   db.ref('menus').on('value', (snap) => {
     let data = snap.val();
     if (data) {
-      menus = Array.isArray(data) ? data : Object.values(data);
+      menus = terapkanFotoMenu(data);
       render();
     } else {
       db.ref('menus').set(menus);
@@ -595,7 +614,8 @@ if (typeof db !== 'undefined' && db) {
   db.ref('menus').on('value', (snap) => {
     let data = snap.val();
     if (data && data.length > 0) {
-      menus = data;
+      menus = terapkanFotoMenu(data);
+      render();
       if (typeof renderGrid === 'function') renderGrid();
       if (typeof tampilStock === 'function') tampilStock();
     }
