@@ -905,6 +905,17 @@ function tampilStock() {
 // panggil stock pas awal buka web
 tampilStock();
 
+
+function tampilkanPopupRiwayatSukses() {
+  const popup = document.getElementById('popupRiwayatSukses');
+  if (popup) popup.classList.add('show');
+}
+
+function tutupPopupRiwayatSukses() {
+  const popup = document.getElementById('popupRiwayatSukses');
+  if (popup) popup.classList.remove('show');
+}
+
 async function hapusRiwayat() {
   if (!IS_ADMIN) return;
   if (!db) {
@@ -924,7 +935,7 @@ async function hapusRiwayat() {
     renderRiwayat();
     renderOrders();
     tampilkanNotifikasiPesananBaru();
-    alert('Semua riwayat pesanan berhasil dihapus.');
+    tampilkanPopupRiwayatSukses();
   } catch (error) {
     console.error('Gagal menghapus riwayat Firebase:', error);
     alert('Riwayat gagal dihapus. Coba lagi setelah koneksi tersedia.');
