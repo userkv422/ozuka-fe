@@ -541,6 +541,7 @@ let selectedOrderKeyForPrint = "";
 
 function pilihOrderCetak(firebaseKey) {
   selectedOrderKeyForPrint = firebaseKey;
+  tandaiNotifikasiDilihat(firebaseKey);
   renderRiwayat();
 }
 
@@ -599,6 +600,30 @@ function renderCustomerOrderStatus() {
 let kunciOrderDikenal = null;
 let suaraAdminAktif = false;
 let konteksSuaraAdmin = null;
+let pesananBelumDilihat = [];
+try {
+  pesananBelumDilihat = JSON.parse(localStorage.getItem("ozuka_admin_pesanan_baru") || "[]");
+  if (!Array.isArray(pesananBelumDilihat)) pesananBelumDilihat = [];
+} catch (error) {
+  pesananBelumDilihat = [];
+}
+
+function tampilkanNotifikasiPesananBaru() {
+  const banner = document.getElementById("adminNewOrderAlert");
+  if (!banner || !IS_ADMIN) return;
+  const jumlah = pesananBelumDilihat.length;
+  banner.style.display = jumlah ? "block" : "none";
+  banner.textContent = jumlah
+    ? "🔔 " + jumlah + (jumlah === 1 ? " pesanan baru belum dicek. Buka Riwayat dan pilih pesanannya." : " pesanan baru belum dicek. Buka Riwayat dan pilih pesanannya.")
+    : "";
+}
+
+function tandaiNotifikasiDilihat(firebaseKey) {
+  if (!IS_ADMIN || !firebaseKey) return;
+  pesananBelumDilihat = pesananBelumDilihat.filter(key => key !== firebaseKey);
+  try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
+  tampilkanNotifikasiPesananBaru();
+}
 
 function aktifkanSuaraAdmin() {
   if (!IS_ADMIN) return;
@@ -643,10 +668,12 @@ function bunyikanPesananBaru() {
     }
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      const ucapan = new SpeechSynthesisUtterance("Pesanan baru diterima");
-      ucapan.lang = "id-ID";
-      ucapan.rate = 0.95;
-      window.speechSynthesis.speak(ucapan);
+      for (let i = 0; i < 3; i++) {
+        const ucapan = new SpeechSynthesisUtterance("Pesanan baru diterima");
+        ucapan.lang = "id-ID";
+        ucapan.rate = 0.95;
+        window.speechSynthesis.speak(ucapan);
+      }
     }
   } catch (error) {
     console.warn("Gagal memutar suara pesanan:", error);
@@ -659,8 +686,12 @@ function muatRiwayatOrder() {
     const data = snap.val() || {};
     const kunciSekarang = Object.keys(data);
     if (IS_ADMIN && kunciOrderDikenal !== null) {
-      const adaPesananBaru = kunciSekarang.some(key => !kunciOrderDikenal.includes(key));
-      if (adaPesananBaru) bunyikanPesananBaru();
+      const kunciBaru = kunciSekarang.filter(key => !kunciOrderDikenal.includes(key));
+      if (kunciBaru.length) {
+        pesananBelumDilihat = Array.from(new Set([...pesananBelumDilihat, ...kunciBaru]));
+        try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
+        bunyikanPesananBaru();
+      }
     }
     kunciOrderDikenal = kunciSekarang;
     riwayatOrder = Object.entries(data).map(([key, o], index) => ({
@@ -672,6 +703,7 @@ function muatRiwayatOrder() {
     nomorOrder = riwayatOrder.length + 1;
     renderRiwayat();
     renderOrders();
+    tampilkanNotifikasiPesananBaru();
   }, error => console.error("Gagal membaca riwayat pesanan Firebase:", error));
 }
 // // SIMPAN PESANAN - NGIKUTIN RIWAYAT LAMA
