@@ -91,6 +91,18 @@
   </div>
 
 
+  <div class="overlay" id="popupKonfirmasiHapusRiwayat" role="dialog" aria-modal="true" aria-labelledby="judulKonfirmasiHapusRiwayat">
+    <div class="popup" style="max-width:360px;padding:26px 22px;box-shadow:0 16px 45px rgba(0,0,0,.2)">
+      <div style="width:62px;height:62px;margin:0 auto 14px;border-radius:50%;background:#fff0e8;color:#c84b32;display:flex;align-items:center;justify-content:center;font-size:30px">!</div>
+      <h2 id="judulKonfirmasiHapusRiwayat" style="margin:0 0 9px;font-size:21px;color:#123F1B">Hapus semua riwayat?</h2>
+      <p style="margin:0 0 22px;color:#667066;font-size:15px;line-height:1.5">Semua data pesanan akan dihapus permanen dari database dan tidak bisa dikembalikan.</p>
+      <div style="display:flex;gap:10px">
+        <button onclick="tutupPopupKonfirmasiHapusRiwayat()" style="flex:1;padding:13px;border:1px solid #d8dfd4;border-radius:12px;background:#fff;color:#34513a;font-weight:bold;font-size:15px">Batal</button>
+        <button onclick="konfirmasiHapusRiwayat()" style="flex:1;padding:13px;border:0;border-radius:12px;background:#c9362b;color:#fff;font-weight:bold;font-size:15px">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <div class="overlay" id="popupRiwayatSukses" role="dialog" aria-modal="true" aria-labelledby="judulPopupRiwayat">
     <div class="popup" style="max-width:340px;padding:26px 22px;box-shadow:0 16px 45px rgba(0,0,0,.2)">
       <div style="width:62px;height:62px;margin:0 auto 14px;border-radius:50%;background:#e8f3e8;color:#16803b;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:bold">✓</div>
@@ -112,6 +124,6 @@
       </div>
     </div>
   </div>
-<script src="script.js?v=10026"></script>
+<script src="script.js?v=10027"></script>
 </body>
 </html>
