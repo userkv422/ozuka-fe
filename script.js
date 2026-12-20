@@ -680,11 +680,21 @@ function bunyikanPesananBaru() {
   }
 }
 
+let listenerRiwayatTerpasang = false;
+
 function muatRiwayatOrder() {
-  if (!db) return;
+  if (!db || listenerRiwayatTerpasang) return;
+  listenerRiwayatTerpasang = true;
   db.ref("orders").on("value", snap => {
     const data = snap.val() || {};
     const kunciSekarang = Object.keys(data);
+
+    // Sinkronkan notifikasi tersimpan dengan pesanan yang benar-benar masih ada di Firebase.
+    if (IS_ADMIN) {
+      pesananBelumDilihat = pesananBelumDilihat.filter(key => kunciSekarang.includes(key));
+      try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
+    }
+
     if (IS_ADMIN && kunciOrderDikenal !== null) {
       const kunciBaru = kunciSekarang.filter(key => !kunciOrderDikenal.includes(key));
       if (kunciBaru.length) {
@@ -829,12 +839,10 @@ if (typeof db !== 'undefined' && db) {
 renderOrders();
 muatRiwayatOrder();
 
-// BIAR RIWAYAT GAK ILANG PAS REFRESH
-let savedRiwayat = localStorage.getItem('ozuka_riwayat');
-if (savedRiwayat) {
-  riwayatOrder = JSON.parse(savedRiwayat);
-  renderRiwayat();
-}
+// Riwayat pesanan menggunakan Firebase sebagai sumber utama.
+// Jangan pulihkan salinan localStorage lama karena dapat memunculkan pesanan yang sudah dihapus.
+localStorage.removeItem('ozuka_riwayat');
+localStorage.removeItem('ozuka_riwayat2');
 let savedNomor = localStorage.getItem('ozuka_nomor');
 if (savedNomor) { nomorOrder = parseInt(savedNomor); }
 
