@@ -598,7 +598,6 @@ function renderCustomerOrderStatus() {
 }
 
 let kunciOrderDikenal = null;
-let suaraAdminAktif = false;
 let konteksSuaraAdmin = null;
 let pesananBelumDilihat = [];
 try {
@@ -625,33 +624,15 @@ function tandaiNotifikasiDilihat(firebaseKey) {
   tampilkanNotifikasiPesananBaru();
 }
 
-function aktifkanSuaraAdmin() {
-  if (!IS_ADMIN) return;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      if (!konteksSuaraAdmin) konteksSuaraAdmin = new AudioCtx();
-      konteksSuaraAdmin.resume();
-    }
-    if ("speechSynthesis" in window) {
-      const ujiSuara = new SpeechSynthesisUtterance("Suara notifikasi pesanan aktif");
-      ujiSuara.volume = 0;
-      window.speechSynthesis.speak(ujiSuara);
-    }
-    suaraAdminAktif = true;
-    const tombol = document.getElementById("adminSoundBtn");
-    if (tombol) tombol.textContent = "🔔 Suara pesanan aktif";
-    alert("Notifikasi suara diaktifkan. Biarkan halaman Admin tetap terbuka.");
-  } catch (error) {
-    console.warn("Audio notifikasi tidak tersedia:", error);
-    alert("Browser belum mengizinkan suara. Coba aktifkan lagi dan pastikan volume perangkat menyala.");
-  }
-}
-
 function bunyikanPesananBaru() {
-  if (!suaraAdminAktif) return;
   try {
-    if (konteksSuaraAdmin) {
+    // Coba bunyikan otomatis. Chrome dapat tetap memblokir audio sampai ada interaksi pengguna.
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!konteksSuaraAdmin && AudioCtx) konteksSuaraAdmin = new AudioCtx();
+    if (konteksSuaraAdmin && konteksSuaraAdmin.state === "suspended") {
+      konteksSuaraAdmin.resume().catch(error => console.warn("Audio otomatis diblokir browser:", error));
+    }
+    if (konteksSuaraAdmin && konteksSuaraAdmin.state === "running") {
       const now = konteksSuaraAdmin.currentTime;
       [0, 0.22, 0.44].forEach((offset, index) => {
         const oscillator = konteksSuaraAdmin.createOscillator();
@@ -934,8 +915,6 @@ if (!IS_ADMIN) {
 } else {
   let badge = document.getElementById('adminBadge');
   if (badge) badge.style.display = 'block';
-  let soundButton = document.getElementById('adminSoundBtn');
-  if (soundButton) soundButton.style.display = 'inline-block';
   let printBtn = document.getElementById('btnPrint');
   if (printBtn) {
     printBtn.classList.add('show');
