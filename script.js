@@ -285,23 +285,11 @@ function updateCart() {
 
 function tutupPopup() {
   document.getElementById('popupSukses').classList.remove('show');
+  pendingOrderData = null;
 }
 
-let pendingWhatsAppUrl = "";
-
-function lanjutWhatsApp() {
-  if (!pendingWhatsAppUrl) {
-    alert("Link WhatsApp belum tersedia. Silakan coba checkout lagi ya.");
-    return;
-  }
-  const waWindow = window.open(pendingWhatsAppUrl, "_blank");
-  if (!waWindow) {
-    alert("WhatsApp tidak bisa dibuka. Izinkan pop-up browser, lalu coba lagi.");
-    return;
-  }
-  tutupPopup();
-  pendingWhatsAppUrl = "";
-}
+let pendingOrderData = null;
+let sedangMenyimpanOrder = false;
 
 function checkout() {
   if (!cart || Object.keys(cart).length === 0) {
@@ -326,49 +314,73 @@ function checkout() {
   const meja = document.getElementById("meja")?.value || new URLSearchParams(location.search).get("meja") || "1";
   const timestamp = Date.now();
   const waktu = new Date(timestamp).toLocaleString("id-ID");
-  const detailItems = items.map(item => {
-    const opsi = item.gula !== "-" ? ` (Gula: ${item.gula}, Es: ${item.es})` : "";
-    return `${item.qty}x ${item.nama}${opsi} - Rp ${(item.harga * item.qty).toLocaleString("id-ID")}`;
-  }).join("\n");
-  const pesan = `Halo OZUKA! Order ${meja} - ${nama}\n${detailItems}\nTotal: Rp ${total.toLocaleString("id-ID")}\nCatatan: ${catatan}`;
-  pendingWhatsAppUrl = "https://wa.me/" + NO_WA + "?text=" + encodeURIComponent(pesan);
 
-  // Simpan pesanan dahulu ke Firebase; riwayat dibaca ulang secara realtime dari node yang sama.
+  pendingOrderData = { meja, nama, catatan, items, total, status: "baru", waktu, timestamp };
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const rows = items.map(item => {
+    const option = item.gula !== "-" ? '<br><small>' + safe(item.gula) + ' · ' + safe(item.es) + '</small>' : "";
+    return '<div style="display:flex;justify-content:space-between;gap:10px;margin:7px 0"><span>' + item.qty + 'x ' + safe(item.nama) + option + '</span><b>Rp ' + (item.harga * item.qty).toLocaleString("id-ID") + '</b></div>';
+  }).join("");
+  const detailBox = document.getElementById("detailOrder");
+  if (detailBox) {
+    detailBox.innerHTML = '<b>Atas nama ' + safe(nama) + '</b><br><small>' + safe(meja) + ' · ' + safe(waktu) + '</small><hr style="border:0;border-top:1px dashed #9aaa8a">' + rows + '<hr style="border:0;border-top:1px dashed #9aaa8a"><div style="display:flex;justify-content:space-between"><b>Total</b><b>Rp ' + total.toLocaleString("id-ID") + '</b></div>' + (catatan !== "-" ? '<small>Catatan: ' + safe(catatan) + '</small>' : "");
+  }
+  const popup = document.getElementById("popupSukses");
+  popup.querySelector("h2").textContent = "Periksa Pesanan Kamu";
+  popup.querySelector("p[style*='color:#666']").textContent = "Pastikan detail pesanan sudah benar sebelum dikirim ke kasir.";
+  popup.querySelectorAll("p")[1].textContent = "Jika sudah benar, tekan tombol konfirmasi agar pesanan langsung masuk ke Admin.";
+  const tombol = popup.querySelector(".btnOk");
+  tombol.textContent = "Konfirmasi & Kirim Pesanan";
+  tombol.onclick = konfirmasiPesanan;
+  popup.classList.add("show");
+}
+
+async function konfirmasiPesanan() {
+  if (!pendingOrderData || sedangMenyimpanOrder) return;
   if (!db) {
-    alert("WhatsApp terbuka, tetapi database belum tersambung. Pesanan belum tercatat di riwayat.");
-  } else {
-    const orderRef = db.ref("orders").push();
-    const orderData = { meja, nama, catatan, items, total, status: "baru", waktu, timestamp };
-    orderRef.set(orderData).then(() => {
-      localStorage.setItem("ozuka_last_order", orderRef.key);
-      const detailBox = document.getElementById("detailOrder");
-      const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-      if (detailBox) {
-        const rows = items.map(item => {
-          const option = item.gula !== "-" ? '<br><small>' + safe(item.gula) + ' · ' + safe(item.es) + '</small>' : "";
-          return '<div style="display:flex;justify-content:space-between;gap:10px;margin:7px 0"><span>' + item.qty + 'x ' + safe(item.nama) + option + '</span><b>Rp ' + (item.harga * item.qty).toLocaleString("id-ID") + '</b></div>';
-        }).join("");
-        detailBox.innerHTML = '<b>Atas nama ' + safe(nama) + '</b><br><small>' + safe(meja) + ' · ' + safe(waktu) + '</small><hr style="border:0;border-top:1px dashed #9aaa8a">' + rows + '<hr style="border:0;border-top:1px dashed #9aaa8a"><div style="display:flex;justify-content:space-between"><b>Total</b><b>Rp ' + total.toLocaleString("id-ID") + '</b></div>' + (catatan !== "-" ? '<small>Catatan: ' + safe(catatan) + '</small>' : "");
-      }
-      document.getElementById("popupSukses")?.classList.add("show");
-      muatRiwayatOrder();
-    }).catch(error => {
-      console.error("Gagal menyimpan order ke Firebase:", error);
-      alert("WhatsApp terbuka, tetapi pesanan gagal disimpan ke riwayat. Periksa izin Firebase Database.");
-    });
+    alert("Database belum tersambung. Pesanan belum dikirim. Coba lagi setelah koneksi tersedia.");
+    return;
   }
 
-  items.forEach(item => {
-    const menu = menus.find(x => String(x.id) === String(item.id));
-    if (menu) menu.stok = Math.max(0, (menu.stok ?? 999) - item.qty);
-  });
-  saveStok();
-  if (typeof tampilStock === "function") tampilStock();
+  sedangMenyimpanOrder = true;
+  const tombol = document.querySelector("#popupSukses .btnOk");
+  if (tombol) { tombol.disabled = true; tombol.textContent = "Mengirim pesanan..."; }
 
-  cart = {};
-  updateCart();
-  render();
-  renderCustomerOrderStatus();
+  const orderData = pendingOrderData;
+  try {
+    const orderRef = db.ref("orders").push();
+    await orderRef.set(orderData);
+    localStorage.setItem("ozuka_last_order", orderRef.key);
+
+    orderData.items.forEach(item => {
+      const menu = menus.find(x => String(x.id) === String(item.id));
+      if (menu) menu.stok = Math.max(0, (menu.stok ?? 999) - item.qty);
+    });
+    saveStok();
+    if (typeof tampilStock === "function") tampilStock();
+
+    cart = {};
+    updateCart();
+    render();
+    muatRiwayatOrder();
+    renderCustomerOrderStatus();
+
+    document.querySelector("#popupSukses h2").textContent = "Pesanan Berhasil Dikirim!";
+    document.querySelector("#popupSukses p[style*='color:#666']").textContent = "Pesanan kamu sudah masuk ke Admin OZUKA-FE.";
+    document.querySelectorAll("#popupSukses p")[1].textContent = "Terima kasih sudah memesan. Kasir akan segera menyiapkan pesananmu.";
+    if (tombol) {
+      tombol.disabled = false;
+      tombol.textContent = "Selesai";
+      tombol.onclick = tutupPopup;
+    }
+    pendingOrderData = null;
+  } catch (error) {
+    console.error("Gagal menyimpan order ke Firebase:", error);
+    alert("Pesanan gagal dikirim. Keranjang kamu tetap tersimpan, silakan coba lagi.");
+    if (tombol) { tombol.disabled = false; tombol.textContent = "Konfirmasi & Kirim Pesanan"; }
+  } finally {
+    sedangMenyimpanOrder = false;
+  }
 }
 async function cetakBluetooth() {
   if (Object.keys(cart).length === 0) {
@@ -584,10 +596,73 @@ function renderCustomerOrderStatus() {
     : '<p>Belum ada pesanan aktif di perangkat ini.</p>';
 }
 
+let kunciOrderDikenal = null;
+let suaraAdminAktif = false;
+let konteksSuaraAdmin = null;
+
+function aktifkanSuaraAdmin() {
+  if (!IS_ADMIN) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      if (!konteksSuaraAdmin) konteksSuaraAdmin = new AudioCtx();
+      konteksSuaraAdmin.resume();
+    }
+    if ("speechSynthesis" in window) {
+      const ujiSuara = new SpeechSynthesisUtterance("Suara notifikasi pesanan aktif");
+      ujiSuara.volume = 0;
+      window.speechSynthesis.speak(ujiSuara);
+    }
+    suaraAdminAktif = true;
+    const tombol = document.getElementById("adminSoundBtn");
+    if (tombol) tombol.textContent = "🔔 Suara pesanan aktif";
+    alert("Notifikasi suara diaktifkan. Biarkan halaman Admin tetap terbuka.");
+  } catch (error) {
+    console.warn("Audio notifikasi tidak tersedia:", error);
+    alert("Browser belum mengizinkan suara. Coba aktifkan lagi dan pastikan volume perangkat menyala.");
+  }
+}
+
+function bunyikanPesananBaru() {
+  if (!suaraAdminAktif) return;
+  try {
+    if (konteksSuaraAdmin) {
+      const now = konteksSuaraAdmin.currentTime;
+      [0, 0.22, 0.44].forEach((offset, index) => {
+        const oscillator = konteksSuaraAdmin.createOscillator();
+        const gain = konteksSuaraAdmin.createGain();
+        oscillator.frequency.value = index === 1 ? 880 : 660;
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
+        oscillator.connect(gain);
+        gain.connect(konteksSuaraAdmin.destination);
+        oscillator.start(now + offset);
+        oscillator.stop(now + offset + 0.17);
+      });
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const ucapan = new SpeechSynthesisUtterance("Pesanan baru diterima");
+      ucapan.lang = "id-ID";
+      ucapan.rate = 0.95;
+      window.speechSynthesis.speak(ucapan);
+    }
+  } catch (error) {
+    console.warn("Gagal memutar suara pesanan:", error);
+  }
+}
+
 function muatRiwayatOrder() {
   if (!db) return;
   db.ref("orders").on("value", snap => {
     const data = snap.val() || {};
+    const kunciSekarang = Object.keys(data);
+    if (IS_ADMIN && kunciOrderDikenal !== null) {
+      const adaPesananBaru = kunciSekarang.some(key => !kunciOrderDikenal.includes(key));
+      if (adaPesananBaru) bunyikanPesananBaru();
+    }
+    kunciOrderDikenal = kunciSekarang;
     riwayatOrder = Object.entries(data).map(([key, o], index) => ({
       ...o,
       firebaseKey: key,
@@ -786,6 +861,8 @@ if (!IS_ADMIN) {
 } else {
   let badge = document.getElementById('adminBadge');
   if (badge) badge.style.display = 'block';
+  let soundButton = document.getElementById('adminSoundBtn');
+  if (soundButton) soundButton.style.display = 'inline-block';
   let printBtn = document.getElementById('btnPrint');
   if (printBtn) {
     printBtn.classList.add('show');
