@@ -916,14 +916,24 @@ function tutupPopupRiwayatSukses() {
   if (popup) popup.classList.remove('show');
 }
 
-async function hapusRiwayat() {
+function hapusRiwayat() {
   if (!IS_ADMIN) return;
   if (!db) {
     alert('Database belum tersambung. Riwayat belum dihapus.');
     return;
   }
-  if (!confirm('Hapus semua riwayat pesanan dari Firebase? Tindakan ini tidak bisa dibatalkan.')) return;
+  const popup = document.getElementById('popupKonfirmasiHapusRiwayat');
+  if (popup) popup.classList.add('show');
+}
 
+function tutupPopupKonfirmasiHapusRiwayat() {
+  const popup = document.getElementById('popupKonfirmasiHapusRiwayat');
+  if (popup) popup.classList.remove('show');
+}
+
+async function konfirmasiHapusRiwayat() {
+  if (!IS_ADMIN || !db) return;
+  tutupPopupKonfirmasiHapusRiwayat();
   try {
     await db.ref('orders').remove();
     riwayatOrder = [];
