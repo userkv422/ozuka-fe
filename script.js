@@ -839,17 +839,30 @@ let savedNomor = localStorage.getItem('ozuka_nomor');
 if (savedNomor) { nomorOrder = parseInt(savedNomor); }
 
 function pindahHalaman(nama) {
-  // ganti warna tombol yang aktif
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
+  // Simpan tab terakhir agar tetap terbuka setelah halaman di-refresh.
+  if (IS_ADMIN) localStorage.setItem('ozuka_halaman_admin', nama);
 
-  // sembunyiin / munculin halaman
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const tombolAktif = document.querySelector('.nav-btn[onclick="pindahHalaman(\'' + nama + '\')"]');
+  if (tombolAktif) tombolAktif.classList.add('active');
+
   document.getElementById('page-riwayat').style.display = nama === 'riwayat' ? 'block' : 'none';
   document.getElementById('page-stock').style.display = nama === 'stock' ? 'block' : 'none';
-
-  // menu-nya: muncul cuma kalau pencet Menu
   document.querySelector('.kat-bar').style.display = nama === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = nama === 'menu' ? '' : 'none';
+}
+
+function pulihkanHalamanAdmin() {
+  if (!IS_ADMIN) return;
+  const terakhir = localStorage.getItem('ozuka_halaman_admin');
+  const halaman = ['menu', 'stock', 'riwayat'].includes(terakhir) ? terakhir : 'menu';
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const tombolAktif = document.querySelector('.nav-btn[onclick="pindahHalaman(\'' + halaman + '\')"]');
+  if (tombolAktif) tombolAktif.classList.add('active');
+  document.getElementById('page-riwayat').style.display = halaman === 'riwayat' ? 'block' : 'none';
+  document.getElementById('page-stock').style.display = halaman === 'stock' ? 'block' : 'none';
+  document.querySelector('.kat-bar').style.display = halaman === 'menu' ? 'flex' : 'none';
+  document.getElementById('menu').style.display = halaman === 'menu' ? '' : 'none';
 }
 
 function tampilStock() {
@@ -873,10 +886,30 @@ function tampilStock() {
 // panggil stock pas awal buka web
 tampilStock();
 
-function hapusRiwayat() {
-  localStorage.removeItem('ozuka_riwayat2');
-  riwayatOrder = [];
-  renderRiwayat();
+async function hapusRiwayat() {
+  if (!IS_ADMIN) return;
+  if (!db) {
+    alert('Database belum tersambung. Riwayat belum dihapus.');
+    return;
+  }
+  if (!confirm('Hapus semua riwayat pesanan dari Firebase? Tindakan ini tidak bisa dibatalkan.')) return;
+
+  try {
+    await db.ref('orders').remove();
+    riwayatOrder = [];
+    selectedOrderKeyForPrint = '';
+    pesananBelumDilihat = [];
+    localStorage.setItem('ozuka_admin_pesanan_baru', '[]');
+    localStorage.removeItem('ozuka_riwayat');
+    localStorage.removeItem('ozuka_riwayat2');
+    renderRiwayat();
+    renderOrders();
+    tampilkanNotifikasiPesananBaru();
+    alert('Semua riwayat pesanan berhasil dihapus.');
+  } catch (error) {
+    console.error('Gagal menghapus riwayat Firebase:', error);
+    alert('Riwayat gagal dihapus. Coba lagi setelah koneksi tersedia.');
+  }
 }
 
 // --- SEMBUNYIIN ADMIN BUAT CUSTOMER ---
@@ -931,4 +964,12 @@ function kirimPin() {
   } else if (pin !== '') {
     alert('PIN salah! ❌');
   }
+}
+
+
+// Pulihkan tab Admin terakhir setelah halaman selesai dimuat.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', pulihkanHalamanAdmin);
+} else {
+  pulihkanHalamanAdmin();
 }
