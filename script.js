@@ -599,7 +599,37 @@ function renderCustomerOrderStatus() {
 
 let kunciOrderDikenal = null;
 let konteksSuaraAdmin = null;
+let audioAdminSiap = false;
 let pesananBelumDilihat = [];
+
+function siapkanAudioAdmin() {
+  if (!IS_ADMIN || audioAdminSiap) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      if (!konteksSuaraAdmin) konteksSuaraAdmin = new AudioCtx();
+      if (konteksSuaraAdmin.state === "suspended") {
+        konteksSuaraAdmin.resume().catch(error => console.warn("Audio belum diizinkan:", error));
+      }
+    }
+    if ("speechSynthesis" in window) {
+      const pembuka = new SpeechSynthesisUtterance(" ");
+      pembuka.volume = 0;
+      window.speechSynthesis.speak(pembuka);
+      window.speechSynthesis.cancel();
+    }
+    audioAdminSiap = !!(AudioCtx || ("speechSynthesis" in window));
+  } catch (error) {
+    console.warn("Persiapan suara notifikasi gagal:", error);
+  }
+}
+
+// Browser meminta interaksi pengguna. Cukup sentuh/klik halaman Admin sekali,
+// tanpa tombol aktivasi khusus; setelah itu notifikasi baru dapat berbunyi.
+if (IS_ADMIN) {
+  document.addEventListener("pointerdown", siapkanAudioAdmin, { once: true });
+  document.addEventListener("keydown", siapkanAudioAdmin, { once: true });
+}
 try {
   pesananBelumDilihat = JSON.parse(localStorage.getItem("ozuka_admin_pesanan_baru") || "[]");
   if (!Array.isArray(pesananBelumDilihat)) pesananBelumDilihat = [];
