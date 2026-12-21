@@ -134,7 +134,16 @@ const FOTO_MENU_LOKAL = {
   31: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/nasi-soto-ayam-betawi.jpg",
   32: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/ayam-geprek.jpg",
   64: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/ubee-stick.jpg",
-  90: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/Local-coffee.jpg"
+  90: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/Local-coffee.jpg",
+  51: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/baso-goreng.jpg",
+  62: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/pisang-keju.jpg",
+  63: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/singkong-keju.jpg",
+  65: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/enoki-crispy.jpg",
+  66: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/sosis-bakar.jpg",
+  67: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/french-fries.jpg",
+  80: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/thai-tea.jpg",
+  81: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/greentea.jpg",
+  82: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/choco-oreo.jpg"
 };
 function terapkanFotoMenu(data) {
   const daftar = Array.isArray(data) ? data : Object.values(data || {});
