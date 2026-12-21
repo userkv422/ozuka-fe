@@ -163,7 +163,12 @@ function simpanKeFirebase() {
   if (db) db.ref('menus').set(menus);
 }
 
-let cart = {};
+let cart = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("ozuka_customer_cart") || "{}");
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  } catch (_) { return {}; }
+})();
 let pilihGula = {};
 let pilihEs = {};
 let page = 1;
@@ -282,6 +287,9 @@ function updateCart() {
   }
   document.getElementById('cartList').innerHTML = html || "Keranjang kosong";
   document.getElementById('total').innerText = "Total: Rp " + total.toLocaleString('id-ID');
+  try { localStorage.setItem("ozuka_customer_cart", JSON.stringify(cart)); } catch (error) {
+    console.warn("Keranjang belum bisa disimpan di perangkat ini:", error);
+  }
 }
 
 function tutupPopup() {
@@ -293,6 +301,11 @@ let pendingOrderData = null;
 let sedangMenyimpanOrder = false;
 
 function checkout() {
+  if (!IS_ADMIN && typeof sesiPelangganAktif === "function" && !sesiPelangganAktif()) {
+    tampilkanGerbangSesiPelanggan();
+    alert("Sesi sudah berakhir. Mulai sesi baru dulu ya.");
+    return;
+  }
   if (!cart || Object.keys(cart).length === 0) {
     alert("Pilih menu dulu ya!");
     return;
@@ -337,6 +350,11 @@ function checkout() {
 }
 
 async function konfirmasiPesanan() {
+  if (!IS_ADMIN && typeof sesiPelangganAktif === "function" && !sesiPelangganAktif()) {
+    tampilkanGerbangSesiPelanggan();
+    alert("Sesi sudah berakhir. Mulai sesi baru dulu sebelum mengirim pesanan.");
+    return;
+  }
   if (!pendingOrderData || sedangMenyimpanOrder) return;
   if (!db) {
     alert("Database belum tersambung. Pesanan belum dikirim. Coba lagi setelah koneksi tersedia.");
@@ -1059,4 +1077,84 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', pulihkanHalamanAdmin);
 } else {
   pulihkanHalamanAdmin();
+}
+
+
+// --- SESI PELANGGAN (MODE GRATIS FIREBASE SPARK) ---
+const DURASI_SESI_PELANGGAN = 2 * 60 * 60 * 1000;
+const KUNCI_SESI_PELANGGAN = "ozuka_customer_session_v1";
+let timerPantauSesiPelanggan = null;
+
+function waktuTutupToko(hariIni = new Date()) {
+  const tutup = new Date(hariIni);
+  tutup.setHours(20, 0, 0, 0);
+  return tutup.getTime();
+}
+function tokoSedangBuka(sekarang = new Date()) {
+  return sekarang.getHours() >= 8 && sekarang.getHours() < 20;
+}
+function bacaSesiPelanggan() {
+  try {
+    const sesi = JSON.parse(localStorage.getItem(KUNCI_SESI_PELANGGAN) || "null");
+    return sesi && Number.isFinite(Number(sesi.mulai)) && Number.isFinite(Number(sesi.berakhir)) ? sesi : null;
+  } catch (_) { return null; }
+}
+function sesiPelangganAktif() {
+  if (IS_ADMIN) return true;
+  const sesi = bacaSesiPelanggan();
+  return !!(sesi && Date.now() < Number(sesi.berakhir) &&
+    new Date(Number(sesi.mulai)).toDateString() === new Date().toDateString());
+}
+function mulaiSesiPelanggan() {
+  const sekarang = new Date();
+  if (!tokoSedangBuka(sekarang)) {
+    tampilkanGerbangSesiPelanggan();
+    return;
+  }
+  const mulai = sekarang.getTime();
+  const berakhir = Math.min(mulai + DURASI_SESI_PELANGGAN, waktuTutupToko(sekarang));
+  localStorage.setItem(KUNCI_SESI_PELANGGAN, JSON.stringify({ mulai, berakhir }));
+  perbaruiGerbangSesiPelanggan();
+}
+function tampilkanGerbangSesiPelanggan() {
+  if (IS_ADMIN) return;
+  let gate = document.getElementById("ozukaSessionGate");
+  if (!gate) {
+    gate = document.createElement("div");
+    gate.id = "ozukaSessionGate";
+    gate.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(8,24,12,.88);display:flex;align-items:center;justify-content:center;padding:22px";
+    gate.innerHTML = '<div style="width:100%;max-width:360px;background:#fff;border-radius:18px;padding:25px 20px;text-align:center;color:#183b20;box-shadow:0 12px 40px rgba(0,0,0,.25)"><div style="font-size:38px">⏱️</div><h2 id="ozukaSessionTitle" style="margin:8px 0">Sesi pelanggan berakhir</h2><p id="ozukaSessionMessage" style="font-size:14px;line-height:1.5;color:#56645a">Keranjang kamu tetap tersimpan. Mulai sesi baru untuk melanjutkan pesanan.</p><button id="ozukaStartSession" onclick="mulaiSesiPelanggan()" style="width:100%;padding:13px;border:0;border-radius:10px;background:#123f1b;color:#fff;font-weight:bold;font-size:15px">Mulai Sesi Baru</button></div>';
+    document.body.appendChild(gate);
+  }
+  const buka = tokoSedangBuka();
+  const title = document.getElementById("ozukaSessionTitle");
+  const message = document.getElementById("ozukaSessionMessage");
+  const button = document.getElementById("ozukaStartSession");
+  if (title) title.textContent = buka ? "Sesi pelanggan berakhir" : "OZUKA-FE sedang tutup";
+  if (message) message.textContent = buka
+    ? "Waktu sesi kamu sudah habis. Keranjang tetap tersimpan; mulai sesi baru untuk melanjutkan pesanan."
+    : "Jam operasional OZUKA-FE pukul 08.00–20.00. Keranjang kamu tetap tersimpan dan bisa dilanjutkan saat toko buka.";
+  if (button) { button.style.display = buka ? "block" : "none"; button.disabled = !buka; }
+  gate.style.display = "flex";
+}
+function perbaruiGerbangSesiPelanggan() {
+  if (IS_ADMIN) return;
+  if (sesiPelangganAktif()) {
+    const gate = document.getElementById("ozukaSessionGate");
+    if (gate) gate.style.display = "none";
+  } else tampilkanGerbangSesiPelanggan();
+}
+function inisialisasiSesiPelanggan() {
+  if (IS_ADMIN) return;
+  if (!bacaSesiPelanggan()) {
+    if (tokoSedangBuka()) mulaiSesiPelanggan();
+    else tampilkanGerbangSesiPelanggan();
+  } else perbaruiGerbangSesiPelanggan();
+  if (!timerPantauSesiPelanggan) timerPantauSesiPelanggan = setInterval(perbaruiGerbangSesiPelanggan, 15000);
+  window.addEventListener("focus", perbaruiGerbangSesiPelanggan);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) perbaruiGerbangSesiPelanggan(); });
+}
+if (!IS_ADMIN) {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inisialisasiSesiPelanggan, { once: true });
+  else inisialisasiSesiPelanggan();
 }
