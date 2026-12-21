@@ -470,8 +470,7 @@ function tampilAdminPanel() {
 
   // PANEL ADMIN BARU - BISA UBAH HARGA + STOK SEMUA MENU
   let html = `<div id="panelAdmin" style="background:#FFEB3B;padding:12px;border-radius:12px;margin:10px;text-align:center;border:2px dashed #F98000">
-  <b>👑 MODE ADMIN AKTIF</b><br><small>Ubah harga / stok disini, langsung keubah di Firebase & customer!</small><br><br>
-  <button onclick="keluarModeAdmin()" style="background:#b3261e;color:white;border:none;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;margin-bottom:10px">Keluar Mode Admin</button><br>`;
+  <b>👑 KELOLA HARGA &amp; STOK</b><br><small>Ubah harga / stok disini, langsung keubah di Firebase &amp; customer!</small><br><br>`;
 
   menus.forEach(m => {
     html += `<div style="background:white;padding:8px;margin:6px 0;border-radius:8px;text-align:left">
@@ -899,7 +898,10 @@ function pindahHalaman(nama) {
   document.getElementById('page-stock').style.display = nama === 'stock' ? 'block' : 'none';
   document.querySelector('.kat-bar').style.display = nama === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = nama === 'menu' ? '' : 'none';
-  if (IS_ADMIN) sinkronkanNavigasiAdmin(nama);
+  if (IS_ADMIN) {
+    document.body.classList.toggle('admin-page-stock', nama === 'stock');
+    sinkronkanNavigasiAdmin(nama);
+  }
 }
 
 function pulihkanHalamanAdmin() {
@@ -913,6 +915,7 @@ function pulihkanHalamanAdmin() {
   document.getElementById('page-stock').style.display = halaman === 'stock' ? 'block' : 'none';
   document.querySelector('.kat-bar').style.display = halaman === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = halaman === 'menu' ? '' : 'none';
+  document.body.classList.toggle('admin-page-stock', halaman === 'stock');
   sinkronkanNavigasiAdmin(halaman);
 }
 
