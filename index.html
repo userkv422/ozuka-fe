@@ -9,6 +9,21 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 </head>
 <body>
+  <button id="adminSidebarToggle" class="admin-sidebar-toggle" type="button" onclick="toggleAdminSidebar()" aria-label="Buka menu Admin" aria-controls="adminSidebar">☰</button>
+  <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop" onclick="tutupAdminSidebar()"></div>
+  <aside id="adminSidebar" class="admin-sidebar" aria-label="Navigasi Admin">
+    <div class="admin-sidebar-head">
+      <strong>OZUKA ADMIN</strong>
+      <small>Panel pengelolaan restoran</small>
+    </div>
+    <nav class="admin-sidebar-nav">
+      <button type="button" data-admin-page="menu" onclick="navigasiAdmin('menu')"><span>🍽️</span> Menu</button>
+      <button type="button" data-admin-page="stock" onclick="navigasiAdmin('stock')"><span>📦</span> Stok &amp; Harga</button>
+      <button type="button" data-admin-page="riwayat" onclick="navigasiAdmin('riwayat')"><span>🧾</span> Riwayat Pesanan</button>
+    </nav>
+    <div class="admin-sidebar-note">Manajemen Sesi Pelanggan akan ditambahkan pada tahap berikutnya.</div>
+    <button class="admin-sidebar-logout" type="button" onclick="keluarModeAdmin()">Keluar Mode Admin</button>
+  </aside>
 
   <header>
     <h1> OZUKA-FE</h1>
@@ -124,6 +139,6 @@
       </div>
     </div>
   </div>
-<script src="script.js?v=10027"></script>
+<script src="script.js?v=10028"></script>
 </body>
 </html>
