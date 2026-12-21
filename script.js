@@ -144,6 +144,28 @@ const FOTO_MENU_LOKAL = {
   80: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/thai-tea.jpg",
   81: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/greentea.jpg",
   82: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/choco-oreo.jpg"
+,
+  18: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/mie-cobek.jpg",
+  20: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/lomie-ayam-baso.jpg",
+  23: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/nasi-goreng-kampung.jpg",
+  26: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/nasgoryap.jpg",
+  27: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/nasi-goreng-seafood.jpg",
+  28: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/nasi-goreng-bbq.jpg",
+  30: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/sapotahu.jpg",
+  39: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/benki-rice-bowl.jpg",
+  40: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/chicken-rice-bowl.jpg",
+  41: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/oyakodon.jpg",
+  42: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/chicken-katsu.jpg",
+  44: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/beef-teriyaki.jpg",
+  52: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/pangsit-chilli-oil.jpg",
+  53: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/topokki.jpg",
+  56: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/spicy-wings.jpg",
+  60: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/bbq-sausage.jpg",
+  83: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/strawberry-shake.jpg",
+  94: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/lemon-tea.jpg",
+  96: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/lychee-tea.jpg",
+  99: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/mojito-mint.jpg",
+  100: "https://raw.githubusercontent.com/userkv422/ozuka-fe/main/blue-boop.jpg"
 };
 function terapkanFotoMenu(data) {
   const daftar = Array.isArray(data) ? data : Object.values(data || {});
