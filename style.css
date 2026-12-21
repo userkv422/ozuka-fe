@@ -299,3 +299,146 @@ textarea {
   font-weight: bold;
   font-size: 15px;
 }
+
+
+/* ===== ADMIN SIDEBAR (NAVIGASI TAMBAHAN) ===== */
+.admin-sidebar-toggle,
+.admin-sidebar,
+.admin-sidebar-backdrop {
+  display: none;
+}
+
+.admin-mode .admin-sidebar-toggle {
+  display: flex;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 10000002;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 12px;
+  background: #E8EDD6;
+  color: #123F1B;
+  font-size: 23px;
+  line-height: 1;
+  box-shadow: 0 3px 12px rgba(0,0,0,.18);
+  cursor: pointer;
+}
+
+.admin-mode .admin-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000000;
+  background: rgba(0,0,0,.42);
+}
+
+.admin-mode .admin-sidebar-backdrop.show {
+  display: block;
+}
+
+.admin-mode .admin-sidebar {
+  display: flex;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10000001;
+  width: min(290px, 86vw);
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background: #123F1B;
+  color: #E8EDD6;
+  box-shadow: 8px 0 28px rgba(0,0,0,.2);
+  transform: translateX(-105%);
+  transition: transform .22s ease;
+}
+
+.admin-mode .admin-sidebar.open {
+  transform: translateX(0);
+}
+
+.admin-sidebar-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 6px 18px;
+  border-bottom: 1px solid rgba(232,237,214,.2);
+}
+
+.admin-sidebar-head strong {
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.admin-sidebar-head small,
+.admin-sidebar-note {
+  color: #BDD3A7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-sidebar-nav button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #E8EDD6;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-sidebar-nav button span {
+  width: 22px;
+  text-align: center;
+}
+
+.admin-sidebar-nav button.active {
+  background: #E8EDD6;
+  color: #123F1B;
+}
+
+.admin-sidebar-note {
+  margin-top: auto;
+  padding: 12px;
+  border: 1px solid rgba(232,237,214,.2);
+  border-radius: 10px;
+}
+
+.admin-sidebar-logout {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 10px;
+  background: #8F2D25;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Navigasi lama tetap ada di DOM untuk menjaga kompatibilitas fungsi lama. */
+.admin-mode .nav-page {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-mode .admin-sidebar {
+    transition: none;
+  }
+}
