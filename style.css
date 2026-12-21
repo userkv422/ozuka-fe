@@ -442,3 +442,47 @@ textarea {
     transition: none;
   }
 }
+
+/* ===== ADMIN CONTENT LAYOUT (TATA LETAK SAJA) ===== */
+.admin-mode .top {
+  max-width: 960px;
+}
+
+.admin-mode #page-stock,
+.admin-mode #page-riwayat,
+.admin-mode #menu {
+  width: calc(100% - 24px);
+  max-width: 936px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.admin-mode #page-stock,
+.admin-mode #page-riwayat {
+  margin-top: 10px;
+}
+
+.admin-mode #menu {
+  padding-bottom: 8px;
+}
+
+.admin-mode #catatan {
+  display: block;
+  width: calc(100% - 24px);
+  max-width: 936px;
+  margin: 10px auto;
+}
+
+@media (max-width: 600px) {
+  .admin-mode .top {
+    max-width: 520px;
+  }
+
+  .admin-mode #page-stock,
+  .admin-mode #page-riwayat,
+  .admin-mode #menu,
+  .admin-mode #catatan {
+    width: calc(100% - 20px);
+  }
+}
+
