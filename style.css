@@ -486,3 +486,12 @@ textarea {
   }
 }
 
+
+
+/* Panel pengelolaan hanya tampil pada halaman Stok & Harga Admin. */
+.admin-mode #panelAdmin {
+  display: none !important;
+}
+.admin-mode.admin-page-stock #panelAdmin {
+  display: block !important;
+}
