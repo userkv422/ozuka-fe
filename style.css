@@ -326,6 +326,11 @@ textarea {
   line-height: 1;
   box-shadow: 0 3px 12px rgba(0,0,0,.18);
   cursor: pointer;
+  transition: left .22s ease;
+}
+
+.admin-mode .admin-sidebar-toggle.open {
+  left: calc(min(290px, 86vw) - 56px);
 }
 
 .admin-mode .admin-sidebar-backdrop {
