@@ -19,6 +19,7 @@ if (window.firebase && typeof firebase.initializeApp === 'function') {
 
 const NO_WA = "6288809391903";
 let IS_ADMIN = new URLSearchParams(window.location.search).has('oz-adm');
+if (IS_ADMIN) document.body.classList.add('admin-mode');
 const IMG_MIE = "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300";
 const IMG_NASI = "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300";
 const IMG_AYAM = "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=300";
@@ -857,6 +858,35 @@ localStorage.removeItem('ozuka_riwayat2');
 let savedNomor = localStorage.getItem('ozuka_nomor');
 if (savedNomor) { nomorOrder = parseInt(savedNomor); }
 
+function toggleAdminSidebar() {
+  if (!IS_ADMIN) return;
+  const sidebar = document.getElementById('adminSidebar');
+  const backdrop = document.getElementById('adminSidebarBackdrop');
+  if (!sidebar || !backdrop) return;
+  const terbuka = !sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', terbuka);
+  backdrop.classList.toggle('show', terbuka);
+}
+
+function tutupAdminSidebar() {
+  const sidebar = document.getElementById('adminSidebar');
+  const backdrop = document.getElementById('adminSidebarBackdrop');
+  if (sidebar) sidebar.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('show');
+}
+
+function sinkronkanNavigasiAdmin(nama) {
+  document.querySelectorAll('[data-admin-page]').forEach(tombol => {
+    tombol.classList.toggle('active', tombol.getAttribute('data-admin-page') === nama);
+  });
+}
+
+function navigasiAdmin(nama) {
+  if (!IS_ADMIN || !['menu', 'stock', 'riwayat'].includes(nama)) return;
+  pindahHalaman(nama);
+  tutupAdminSidebar();
+}
+
 function pindahHalaman(nama) {
   // Simpan tab terakhir agar tetap terbuka setelah halaman di-refresh.
   if (IS_ADMIN) localStorage.setItem('ozuka_halaman_admin', nama);
@@ -869,6 +899,7 @@ function pindahHalaman(nama) {
   document.getElementById('page-stock').style.display = nama === 'stock' ? 'block' : 'none';
   document.querySelector('.kat-bar').style.display = nama === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = nama === 'menu' ? '' : 'none';
+  if (IS_ADMIN) sinkronkanNavigasiAdmin(nama);
 }
 
 function pulihkanHalamanAdmin() {
@@ -882,6 +913,7 @@ function pulihkanHalamanAdmin() {
   document.getElementById('page-stock').style.display = halaman === 'stock' ? 'block' : 'none';
   document.querySelector('.kat-bar').style.display = halaman === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = halaman === 'menu' ? '' : 'none';
+  sinkronkanNavigasiAdmin(halaman);
 }
 
 function tampilStock() {
