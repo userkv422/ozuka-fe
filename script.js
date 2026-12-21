@@ -867,6 +867,7 @@ function toggleAdminSidebar() {
   sidebar.classList.toggle('open', terbuka);
   backdrop.classList.toggle('show', terbuka);
   if (tombol) {
+    tombol.classList.toggle('open', terbuka);
     tombol.textContent = terbuka ? '✕' : '☰';
     tombol.setAttribute('aria-label', terbuka ? 'Tutup menu Admin' : 'Buka menu Admin');
     tombol.setAttribute('aria-expanded', String(terbuka));
@@ -880,6 +881,7 @@ function tutupAdminSidebar() {
   if (sidebar) sidebar.classList.remove('open');
   if (backdrop) backdrop.classList.remove('show');
   if (tombol) {
+    tombol.classList.remove('open');
     tombol.textContent = '☰';
     tombol.setAttribute('aria-label', 'Buka menu Admin');
     tombol.setAttribute('aria-expanded', 'false');
