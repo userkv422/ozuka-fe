@@ -861,17 +861,29 @@ function toggleAdminSidebar() {
   if (!IS_ADMIN) return;
   const sidebar = document.getElementById('adminSidebar');
   const backdrop = document.getElementById('adminSidebarBackdrop');
+  const tombol = document.getElementById('adminSidebarToggle');
   if (!sidebar || !backdrop) return;
   const terbuka = !sidebar.classList.contains('open');
   sidebar.classList.toggle('open', terbuka);
   backdrop.classList.toggle('show', terbuka);
+  if (tombol) {
+    tombol.textContent = terbuka ? '✕' : '☰';
+    tombol.setAttribute('aria-label', terbuka ? 'Tutup menu Admin' : 'Buka menu Admin');
+    tombol.setAttribute('aria-expanded', String(terbuka));
+  }
 }
 
 function tutupAdminSidebar() {
   const sidebar = document.getElementById('adminSidebar');
   const backdrop = document.getElementById('adminSidebarBackdrop');
+  const tombol = document.getElementById('adminSidebarToggle');
   if (sidebar) sidebar.classList.remove('open');
   if (backdrop) backdrop.classList.remove('show');
+  if (tombol) {
+    tombol.textContent = '☰';
+    tombol.setAttribute('aria-label', 'Buka menu Admin');
+    tombol.setAttribute('aria-expanded', 'false');
+  }
 }
 
 function sinkronkanNavigasiAdmin(nama) {
