@@ -607,7 +607,7 @@ function renderRiwayat() {
     const terpilih = selectedOrderKeyForPrint === o.firebaseKey;
     const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
     const isi = (o.items || []).map(i => `${i.qty}x ${i.nama}${i.gula && i.gula !== '-' ? ' ('+i.gula+', '+i.es+')' : ''}`).join('<br>');
-    return `<div onclick="pilihOrderCetak('${o.firebaseKey}')" style="cursor:pointer;border:2px solid ${terpilih ? '#123F1B' : '#ddd'};background:${terpilih ? '#edf5e9' : '#fff'};padding:10px;border-radius:10px;margin:8px 0">
+    return `<div id="order-${o.firebaseKey}" onclick="pilihOrderCetak('${o.firebaseKey}')" style="cursor:pointer;border:2px solid ${terpilih ? '#123F1B' : '#ddd'};background:${terpilih ? '#edf5e9' : '#fff'};padding:10px;border-radius:10px;margin:8px 0">
       <b>${terpilih ? '🔘 ' : '⚪ '}Order #${o.no}</b><br><small>${o.nama} - ${o.meja} - ${o.waktu}</small><br>${isi}<br><b>Total: Rp ${Number(o.total || 0).toLocaleString('id-ID')}</b><br><span style="color:${selesai ? 'blue' : 'green'};font-weight:bold">${selesai ? '🔵 Status: ' + teksStatusSelesai(o) : '🟢 Status: Lagi Disiapin'}</span>${tombol}
     </div>`;
   }).join('');
@@ -692,8 +692,18 @@ function tampilkanNotifikasiPesananBaru() {
   const jumlah = pesananBelumDilihat.length;
   banner.style.display = jumlah ? "block" : "none";
   banner.textContent = jumlah
-    ? "🔔 " + jumlah + (jumlah === 1 ? " pesanan baru belum dicek. Buka Riwayat dan pilih pesanannya." : " pesanan baru belum dicek. Buka Riwayat dan pilih pesanannya.")
+    ? "🔔 " + jumlah + (jumlah === 1 ? " pesanan baru belum dicek. Ketuk untuk buka pesanan." : " pesanan baru belum dicek. Ketuk untuk buka pesanan.")
     : "";
+}
+
+function bukaPesananBaru() {
+  if (!IS_ADMIN || !pesananBelumDilihat.length) return;
+  const order = riwayatOrder.slice().reverse().find(o => pesananBelumDilihat.includes(o.firebaseKey));
+  if (!order) return;
+  pindahHalaman("riwayat");
+  pilihOrderCetak(order.firebaseKey);
+  const kartu = document.getElementById("order-" + order.firebaseKey);
+  if (kartu) kartu.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function tandaiNotifikasiDilihat(firebaseKey) {
