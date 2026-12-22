@@ -29,7 +29,7 @@
     <h1> OZUKA-FE</h1>
     <p>Scan - Pilih - Order</p>
     <span class="adminBadge" id="adminBadge">MODE ADMIN / KASIR</span>
-    <div id="adminNewOrderAlert" role="status" aria-live="polite" style="display:none;margin:10px auto 0;padding:11px 14px;max-width:520px;border-radius:10px;background:#fff0c2;color:#704900;font-weight:bold;font-size:14px"></div>
+    <div id="adminNewOrderAlert" role="button" tabindex="0" aria-label="Buka pesanan baru" onclick="bukaPesananBaru()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();bukaPesananBaru()}" style="display:none;margin:10px auto 0;padding:11px 14px;max-width:520px;border-radius:10px;background:#fff0c2;color:#704900;font-weight:bold;font-size:14px;cursor:pointer"></div>
   </header>
 
   <section id="customerOrderStatus" style="margin:10px;padding:12px;border-radius:12px;background:#f4f8f1"></section>
@@ -139,6 +139,6 @@
       </div>
     </div>
   </div>
-<script src="script.js?v=10033-photos2"></script>
+<script src="script.js?v=10034-alertclick"></script>
 </body>
 </html>
