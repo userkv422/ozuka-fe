@@ -765,12 +765,30 @@ function muatRiwayatOrder() {
       try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
     }
 
-    if (IS_ADMIN && kunciOrderDikenal !== null) {
-      const kunciBaru = kunciSekarang.filter(key => !kunciOrderDikenal.includes(key));
-      if (kunciBaru.length) {
-        pesananBelumDilihat = Array.from(new Set([...pesananBelumDilihat, ...kunciBaru]));
-        try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
-        bunyikanPesananBaru();
+    if (IS_ADMIN) {
+      // Simpan daftar order yang pernah diketahui agar order saat Admin offline
+      // tetap terdeteksi ketika halaman Admin dibuka kembali.
+      let kunciDikenalTersimpan = null;
+      try {
+        const tersimpan = localStorage.getItem("ozuka_admin_order_keys_dikenal");
+        if (tersimpan !== null) {
+          const parsed = JSON.parse(tersimpan);
+          if (Array.isArray(parsed)) kunciDikenalTersimpan = parsed;
+        }
+      } catch (error) {}
+
+      if (kunciDikenalTersimpan === null) {
+        // Pemasangan pertama: jadikan riwayat yang sudah ada sebagai baseline,
+        // supaya pesanan lama tidak tiba-tiba dianggap baru.
+        try { localStorage.setItem("ozuka_admin_order_keys_dikenal", JSON.stringify(kunciSekarang)); } catch (error) {}
+      } else {
+        const kunciBaru = kunciSekarang.filter(key => !kunciDikenalTersimpan.includes(key));
+        if (kunciBaru.length) {
+          pesananBelumDilihat = Array.from(new Set([...pesananBelumDilihat, ...kunciBaru]));
+          try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
+          bunyikanPesananBaru();
+        }
+        try { localStorage.setItem("ozuka_admin_order_keys_dikenal", JSON.stringify(kunciSekarang)); } catch (error) {}
       }
     }
     kunciOrderDikenal = kunciSekarang;
