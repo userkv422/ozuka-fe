@@ -1182,7 +1182,7 @@ function tampilkanGerbangSesiPelanggan() {
     gate = document.createElement("div");
     gate.id = "ozukaSessionGate";
     gate.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(8,24,12,.88);display:flex;align-items:center;justify-content:center;padding:22px";
-    gate.innerHTML = '<div style="width:100%;max-width:360px;background:#fff;border-radius:18px;padding:25px 20px;text-align:center;color:#183b20;box-shadow:0 12px 40px rgba(0,0,0,.25)"><div style="font-size:38px">⏱️</div><h2 id="ozukaSessionTitle" style="margin:8px 0">Sesi pelanggan berakhir</h2><p id="ozukaSessionMessage" style="font-size:14px;line-height:1.5;color:#56645a">Keranjang kamu tetap tersimpan. Mulai sesi baru untuk melanjutkan pesanan.</p><button id="ozukaStartSession" onclick="mulaiSesiPelanggan()" style="width:100%;padding:13px;border:0;border-radius:10px;background:#123f1b;color:#fff;font-weight:bold;font-size:15px">Mulai Sesi Baru</button></div>';
+    gate.innerHTML = '<div style="width:100%;max-width:360px;background:#fff;border-radius:18px;padding:25px 20px;text-align:center;color:#183b20;box-shadow:0 12px 40px rgba(0,0,0,.25)"><div style="font-size:38px">⏱️</div><h2 id="ozukaSessionTitle" style="margin:8px 0">Sesi pelanggan berakhir</h2><p id="ozukaSessionMessage" style="font-size:14px;line-height:1.5;color:#56645a">Keranjang kamu tetap tersimpan. Scan QR di restoran untuk memulai sesi baru.</p><button id="ozukaStartSession" onclick="ingatkanScanQrUlang()" style="width:100%;padding:13px;border:0;border-radius:10px;background:#123f1b;color:#fff;font-weight:bold;font-size:15px">Scan QR di Restoran</button></div>';
     document.body.appendChild(gate);
   }
   const buka = tokoSedangBuka();
@@ -1191,9 +1191,13 @@ function tampilkanGerbangSesiPelanggan() {
   const button = document.getElementById("ozukaStartSession");
   if (title) title.textContent = buka ? "Sesi pelanggan berakhir" : "OZUKA-FE sedang tutup";
   if (message) message.textContent = buka
-    ? "Waktu sesi kamu sudah habis. Keranjang tetap tersimpan; mulai sesi baru untuk melanjutkan pesanan."
-    : "Jam operasional OZUKA-FE pukul 08.00–20.00. Keranjang kamu tetap tersimpan dan bisa dilanjutkan saat toko buka.";
-  if (button) { button.style.display = buka ? "block" : "none"; button.disabled = !buka; }
+    ? "Waktu sesi kamu sudah habis. Keranjang tetap tersimpan. Scan QR di restoran untuk memulai sesi baru."
+    : "Jam operasional OZUKA-FE pukul 08.00–20.00. Keranjang kamu tetap tersimpan. Scan QR saat toko sudah buka.";
+  if (button) {
+    button.style.display = buka ? "block" : "none";
+    button.disabled = !buka;
+    button.textContent = "Scan QR di Restoran";
+  }
   gate.style.display = "flex";
 }
 function perbaruiGerbangSesiPelanggan() {
@@ -1203,12 +1207,24 @@ function perbaruiGerbangSesiPelanggan() {
     if (gate) gate.style.display = "none";
   } else tampilkanGerbangSesiPelanggan();
 }
+function ingatkanScanQrUlang() {
+  alert("Untuk memulai sesi baru, silakan scan QR OZUKA-FE yang tersedia di restoran.");
+}
 function inisialisasiSesiPelanggan() {
   if (IS_ADMIN) return;
-  if (!bacaSesiPelanggan()) {
+  const url = new URL(window.location.href);
+  const scanQrValid = url.searchParams.get("ozuka-scan") === "1";
+  if (scanQrValid) {
+    // Hapus penanda scan dari address bar agar refresh biasa tidak memulai sesi lagi.
+    url.searchParams.delete("ozuka-scan");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     if (tokoSedangBuka()) mulaiSesiPelanggan();
     else tampilkanGerbangSesiPelanggan();
-  } else perbaruiGerbangSesiPelanggan();
+  } else if (sesiPelangganAktif()) {
+    perbaruiGerbangSesiPelanggan();
+  } else {
+    tampilkanGerbangSesiPelanggan();
+  }
   if (!timerPantauSesiPelanggan) timerPantauSesiPelanggan = setInterval(perbaruiGerbangSesiPelanggan, 15000);
   window.addEventListener("focus", perbaruiGerbangSesiPelanggan);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) perbaruiGerbangSesiPelanggan(); });
