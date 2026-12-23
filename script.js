@@ -654,35 +654,36 @@ let konteksSuaraAdmin = null;
 let audioAdminSiap = false;
 let pesananBelumDilihat = [];
 
-async function siapkanAudioAdmin() {
-  if (!IS_ADMIN || audioAdminSiap) return;
+function siapkanAudioAdmin() {
+  if (!IS_ADMIN) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      if (!konteksSuaraAdmin) konteksSuaraAdmin = new AudioCtx();
-      if (konteksSuaraAdmin.state === "suspended") {
-        await konteksSuaraAdmin.resume();
+    if (AudioCtx && !konteksSuaraAdmin) konteksSuaraAdmin = new AudioCtx();
+
+    // Panggil resume langsung di dalam event sentuhan/klik pengguna,
+    // jangan menundanya dengan await agar Chrome mengenali interaksi tersebut.
+    if (konteksSuaraAdmin && konteksSuaraAdmin.state !== "running") {
+      const prosesResume = konteksSuaraAdmin.resume();
+      if (prosesResume && typeof prosesResume.then === "function") {
+        prosesResume.then(() => {
+          audioAdminSiap = konteksSuaraAdmin.state === "running";
+        }).catch(error => {
+          audioAdminSiap = false;
+          console.warn("Audio belum diizinkan browser:", error);
+        });
       }
+    } else if (konteksSuaraAdmin) {
+      audioAdminSiap = true;
     }
-    if ("speechSynthesis" in window) {
-      const pembuka = new SpeechSynthesisUtterance(" ");
-      pembuka.volume = 0;
-      window.speechSynthesis.speak(pembuka);
-      window.speechSynthesis.cancel();
-    }
-    audioAdminSiap = !!(
-      (konteksSuaraAdmin && konteksSuaraAdmin.state === "running") ||
-      "speechSynthesis" in window
-    );
   } catch (error) {
     audioAdminSiap = false;
     console.warn("Persiapan suara notifikasi gagal:", error);
   }
 }
 
-// Browser meminta interaksi pengguna. Sentuh/klik halaman Admin sekali
-// setelah refresh; jika izin audio belum berhasil, interaksi berikutnya akan mencoba lagi.
+// Tangkap sentuhan pertama di Chrome Android serta klik/keyboard di perangkat lain.
 if (IS_ADMIN) {
+  document.addEventListener("touchstart", siapkanAudioAdmin, { passive: true });
   document.addEventListener("pointerdown", siapkanAudioAdmin);
   document.addEventListener("keydown", siapkanAudioAdmin);
 }
