@@ -209,6 +209,7 @@ let page = 1;
 let perPage = 4;
 let katAktif = 'Minuman';
 let riwayatOrder = [];
+let firebaseOrderSiap = false;
 let nomorOrder = 1;
 
 function gantiKat(kat, el) {
@@ -633,6 +634,12 @@ function renderCustomerOrderStatus() {
   }
   box.style.display = "";
 
+  // Jangan tampilkan status kosong sebelum pembacaan awal Firebase selesai.
+  if (!firebaseOrderSiap) {
+    box.innerHTML = '<p>Memuat status pesanan...</p>';
+    return;
+  }
+
   const key = localStorage.getItem("ozuka_last_order");
   const order = key ? riwayatOrder.find(o => o.firebaseKey === key) : null;
   const batasWaktu = 24 * 60 * 60 * 1000; // Status customer aktif selama 1 hari
@@ -764,6 +771,7 @@ function muatRiwayatOrder() {
   listenerRiwayatTerpasang = true;
   db.ref("orders").on("value", snap => {
     const data = snap.val() || {};
+    firebaseOrderSiap = true;
     const kunciSekarang = Object.keys(data);
 
     // Sinkronkan notifikasi tersimpan dengan pesanan yang benar-benar masih ada di Firebase.
