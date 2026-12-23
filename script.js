@@ -701,6 +701,18 @@ try {
   pesananBelumDilihat = [];
 }
 
+// Tombol tes manual hanya untuk Admin; tidak menyentuh data pesanan.
+function tesSuaraAdmin() {
+  if (!IS_ADMIN) return;
+  siapkanAudioAdmin();
+  bunyikanPesananBaru();
+}
+
+if (IS_ADMIN) {
+  const tombolTesSuara = document.getElementById("adminTestSoundBtn");
+  if (tombolTesSuara) tombolTesSuara.style.display = "inline-block";
+}
+
 function tampilkanNotifikasiPesananBaru() {
   const banner = document.getElementById("adminNewOrderAlert");
   if (!banner || !IS_ADMIN) return;
