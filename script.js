@@ -740,14 +740,28 @@ function tandaiNotifikasiDilihat(firebaseKey) {
   tampilkanNotifikasiPesananBaru();
 }
 
-async function bunyikanPesananBaru() {
+function bunyikanPesananBaru() {
+  if (!IS_ADMIN) return;
+
+  // Panggil ucapan langsung saat event Firebase diterima, tanpa menunggu
+  // AudioContext.resume() yang bisa kehilangan izin autoplay di Chrome Android.
   try {
-    // Tunggu pemulihan AudioContext selesai sebelum memainkan bunyi notifikasi.
-    if (konteksSuaraAdmin && konteksSuaraAdmin.state === "suspended") {
-      try { await konteksSuaraAdmin.resume(); }
-      catch (error) { console.warn("Audio otomatis diblokir browser:", error); }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      for (let i = 0; i < 3; i++) {
+        const ucapan = new SpeechSynthesisUtterance("Pesanan baru diterima");
+        ucapan.lang = "id-ID";
+        ucapan.rate = 0.95;
+        window.speechSynthesis.speak(ucapan);
+      }
     }
-    if (konteksSuaraAdmin && konteksSuaraAdmin.state === "running") {
+  } catch (error) {
+    console.warn("Gagal memutar suara ucapan pesanan:", error);
+  }
+
+  const putarNada = () => {
+    try {
+      if (!konteksSuaraAdmin || konteksSuaraAdmin.state !== "running") return;
       const now = konteksSuaraAdmin.currentTime;
       [0, 0.22, 0.44].forEach((offset, index) => {
         const oscillator = konteksSuaraAdmin.createOscillator();
@@ -761,18 +775,22 @@ async function bunyikanPesananBaru() {
         oscillator.start(now + offset);
         oscillator.stop(now + offset + 0.17);
       });
+    } catch (error) {
+      console.warn("Gagal memutar nada pesanan:", error);
     }
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      for (let i = 0; i < 3; i++) {
-        const ucapan = new SpeechSynthesisUtterance("Pesanan baru diterima");
-        ucapan.lang = "id-ID";
-        ucapan.rate = 0.95;
-        window.speechSynthesis.speak(ucapan);
-      }
+  };
+
+  try {
+    if (konteksSuaraAdmin && konteksSuaraAdmin.state === "running") {
+      putarNada();
+    } else if (konteksSuaraAdmin) {
+      // Coba pulihkan audio; jika browser menolak, ucapan/banner tetap berjalan.
+      konteksSuaraAdmin.resume().then(putarNada).catch(error => {
+        console.warn("Audio otomatis diblokir browser:", error);
+      });
     }
   } catch (error) {
-    console.warn("Gagal memutar suara pesanan:", error);
+    console.warn("Gagal menyiapkan nada pesanan:", error);
   }
 }
 
