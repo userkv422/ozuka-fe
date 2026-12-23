@@ -806,7 +806,8 @@ function muatRiwayatOrder() {
 
     // Sinkronkan notifikasi tersimpan dengan pesanan yang benar-benar masih ada di Firebase.
     if (IS_ADMIN) {
-      pesananBelumDilihat = pesananBelumDilihat.filter(key => kunciSekarang.includes(key));
+      // Pesanan yang sudah ditandai selesai di Firebase tidak boleh memunculkan notifikasi lagi.
+      pesananBelumDilihat = pesananBelumDilihat.filter(key => kunciSekarang.includes(key) && data[key] && data[key].status !== "Selesai");
       try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
     }
 
@@ -827,7 +828,7 @@ function muatRiwayatOrder() {
         // supaya pesanan lama tidak tiba-tiba dianggap baru.
         try { localStorage.setItem("ozuka_admin_order_keys_dikenal", JSON.stringify(kunciSekarang)); } catch (error) {}
       } else {
-        const kunciBaru = kunciSekarang.filter(key => !kunciDikenalTersimpan.includes(key));
+        const kunciBaru = kunciSekarang.filter(key => !kunciDikenalTersimpan.includes(key) && data[key] && data[key].status !== "Selesai");
         if (kunciBaru.length) {
           pesananBelumDilihat = Array.from(new Set([...pesananBelumDilihat, ...kunciBaru]));
           try { localStorage.setItem("ozuka_admin_pesanan_baru", JSON.stringify(pesananBelumDilihat)); } catch (error) {}
