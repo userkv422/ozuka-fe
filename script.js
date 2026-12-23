@@ -175,6 +175,9 @@ function terapkanFotoMenu(data) {
   }));
 }
 
+// Terapkan foto lokal sejak data awal agar foto bawaan tidak sempat tampil saat refresh.
+menus = terapkanFotoMenu(menus);
+
 // --- SYNC FIREBASE ---
 if (db) {
   db.ref('menus').on('value', (snap) => {
@@ -651,14 +654,14 @@ let konteksSuaraAdmin = null;
 let audioAdminSiap = false;
 let pesananBelumDilihat = [];
 
-function siapkanAudioAdmin() {
+async function siapkanAudioAdmin() {
   if (!IS_ADMIN || audioAdminSiap) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) {
       if (!konteksSuaraAdmin) konteksSuaraAdmin = new AudioCtx();
       if (konteksSuaraAdmin.state === "suspended") {
-        konteksSuaraAdmin.resume().catch(error => console.warn("Audio belum diizinkan:", error));
+        await konteksSuaraAdmin.resume();
       }
     }
     if ("speechSynthesis" in window) {
@@ -667,17 +670,21 @@ function siapkanAudioAdmin() {
       window.speechSynthesis.speak(pembuka);
       window.speechSynthesis.cancel();
     }
-    audioAdminSiap = !!(AudioCtx || ("speechSynthesis" in window));
+    audioAdminSiap = !!(
+      (konteksSuaraAdmin && konteksSuaraAdmin.state === "running") ||
+      "speechSynthesis" in window
+    );
   } catch (error) {
+    audioAdminSiap = false;
     console.warn("Persiapan suara notifikasi gagal:", error);
   }
 }
 
-// Browser meminta interaksi pengguna. Cukup sentuh/klik halaman Admin sekali,
-// tanpa tombol aktivasi khusus; setelah itu notifikasi baru dapat berbunyi.
+// Browser meminta interaksi pengguna. Sentuh/klik halaman Admin sekali
+// setelah refresh; jika izin audio belum berhasil, interaksi berikutnya akan mencoba lagi.
 if (IS_ADMIN) {
-  document.addEventListener("pointerdown", siapkanAudioAdmin, { once: true });
-  document.addEventListener("keydown", siapkanAudioAdmin, { once: true });
+  document.addEventListener("pointerdown", siapkanAudioAdmin);
+  document.addEventListener("keydown", siapkanAudioAdmin);
 }
 try {
   pesananBelumDilihat = JSON.parse(localStorage.getItem("ozuka_admin_pesanan_baru") || "[]");
@@ -713,13 +720,12 @@ function tandaiNotifikasiDilihat(firebaseKey) {
   tampilkanNotifikasiPesananBaru();
 }
 
-function bunyikanPesananBaru() {
+async function bunyikanPesananBaru() {
   try {
-    // Coba bunyikan otomatis. Chrome dapat tetap memblokir audio sampai ada interaksi pengguna.
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!konteksSuaraAdmin && AudioCtx) konteksSuaraAdmin = new AudioCtx();
+    // Tunggu pemulihan AudioContext selesai sebelum memainkan bunyi notifikasi.
     if (konteksSuaraAdmin && konteksSuaraAdmin.state === "suspended") {
-      konteksSuaraAdmin.resume().catch(error => console.warn("Audio otomatis diblokir browser:", error));
+      try { await konteksSuaraAdmin.resume(); }
+      catch (error) { console.warn("Audio otomatis diblokir browser:", error); }
     }
     if (konteksSuaraAdmin && konteksSuaraAdmin.state === "running") {
       const now = konteksSuaraAdmin.currentTime;
