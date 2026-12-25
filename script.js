@@ -20,6 +20,21 @@ if (window.firebase && typeof firebase.initializeApp === 'function') {
 const NO_WA = "6288809391903";
 let IS_ADMIN = new URLSearchParams(window.location.search).has('oz-adm');
 if (IS_ADMIN) document.body.classList.add('admin-mode');
+
+// PWA hanya didaftarkan pada halaman Admin; halaman QR pelanggan tidak menautkan manifest.
+if (IS_ADMIN) {
+  const manifestAdmin = document.createElement('link');
+  manifestAdmin.rel = 'manifest';
+  manifestAdmin.href = 'manifest-admin.webmanifest?v=1';
+  document.head.appendChild(manifestAdmin);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw-admin.js', { scope: './' })
+        .catch(error => console.warn('PWA Admin belum dapat diaktifkan:', error));
+    }, { once: true });
+  }
+}
 const IMG_MIE = "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300";
 const IMG_NASI = "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300";
 const IMG_AYAM = "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=300";
