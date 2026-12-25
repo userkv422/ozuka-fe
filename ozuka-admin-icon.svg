@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#123F1B"/>
+  <circle cx="256" cy="230" r="142" fill="#E8EDD6"/>
+  <circle cx="256" cy="230" r="116" fill="#123F1B"/>
+  <path d="M154 290c38-18 65-54 102-111 37 57 64 93 102 111-26 43-62 66-102 66s-76-23-102-66Z" fill="#90AD2E"/>
+  <text x="256" y="445" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" letter-spacing="5" fill="#E8EDD6">OZUKA</text>
+</svg>
