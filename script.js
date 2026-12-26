@@ -25,7 +25,7 @@ if (IS_ADMIN) document.body.classList.add('admin-mode');
 if (IS_ADMIN) {
   const manifestAdmin = document.createElement('link');
   manifestAdmin.rel = 'manifest';
-  manifestAdmin.href = 'manifest-admin.webmanifest?v=1';
+  manifestAdmin.href = 'manifest-admin.webmanifest?v=2';
   document.head.appendChild(manifestAdmin);
 
   if ('serviceWorker' in navigator) {
