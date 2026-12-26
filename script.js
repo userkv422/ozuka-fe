@@ -1033,7 +1033,7 @@ function sinkronkanNavigasiAdmin(nama) {
 }
 
 function navigasiAdmin(nama) {
-  if (!IS_ADMIN || !['menu', 'stock', 'riwayat'].includes(nama)) return;
+  if (!IS_ADMIN || !['menu', 'stock', 'riwayat', 'sesi'].includes(nama)) return;
   pindahHalaman(nama);
   tutupAdminSidebar();
 }
@@ -1048,11 +1048,15 @@ function pindahHalaman(nama) {
 
   document.getElementById('page-riwayat').style.display = nama === 'riwayat' ? 'block' : 'none';
   document.getElementById('page-stock').style.display = nama === 'stock' ? 'block' : 'none';
+  const halamanSesi = document.getElementById('page-sesi');
+  if (halamanSesi) halamanSesi.style.display = nama === 'sesi' ? 'block' : 'none';
+  if (IS_ADMIN && nama === 'sesi') tampilkanManajemenSesi();
   document.querySelector('.kat-bar').style.display = nama === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = nama === 'menu' ? '' : 'none';
   if (IS_ADMIN) {
     document.body.classList.toggle('admin-page-stock', nama === 'stock');
     document.body.classList.toggle('admin-page-riwayat', nama === 'riwayat');
+    document.body.classList.toggle('admin-page-sesi', nama === 'sesi');
     sinkronkanNavigasiAdmin(nama);
   }
 }
@@ -1060,16 +1064,20 @@ function pindahHalaman(nama) {
 function pulihkanHalamanAdmin() {
   if (!IS_ADMIN) return;
   const terakhir = localStorage.getItem('ozuka_halaman_admin');
-  const halaman = ['menu', 'stock', 'riwayat'].includes(terakhir) ? terakhir : 'menu';
+  const halaman = ['menu', 'stock', 'riwayat', 'sesi'].includes(terakhir) ? terakhir : 'menu';
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   const tombolAktif = document.querySelector('.nav-btn[onclick="pindahHalaman(\'' + halaman + '\')"]');
   if (tombolAktif) tombolAktif.classList.add('active');
   document.getElementById('page-riwayat').style.display = halaman === 'riwayat' ? 'block' : 'none';
   document.getElementById('page-stock').style.display = halaman === 'stock' ? 'block' : 'none';
+  const halamanSesi = document.getElementById('page-sesi');
+  if (halamanSesi) halamanSesi.style.display = halaman === 'sesi' ? 'block' : 'none';
+  if (halaman === 'sesi') tampilkanManajemenSesi();
   document.querySelector('.kat-bar').style.display = halaman === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = halaman === 'menu' ? '' : 'none';
   document.body.classList.toggle('admin-page-stock', halaman === 'stock');
   document.body.classList.toggle('admin-page-riwayat', halaman === 'riwayat');
+  document.body.classList.toggle('admin-page-sesi', halaman === 'sesi');
   sinkronkanNavigasiAdmin(halaman);
 }
 
@@ -1227,6 +1235,54 @@ function sesiPelangganAktif() {
   return !!(sesi && Date.now() < Number(sesi.berakhir) &&
     new Date(Number(sesi.mulai)).toDateString() === new Date().toDateString());
 }
+function catatSesiPelanggan(sesi) {
+  if (!db || !sesi || !sesi.id) return;
+  const sekarang = Date.now();
+  db.ref('sessions/' + sesi.id).update({
+    mulai: Number(sesi.mulai),
+    berakhir: Number(sesi.berakhir),
+    terakhirAktif: sekarang,
+    status: sekarang < Number(sesi.berakhir) ? 'aktif' : 'kedaluwarsa'
+  }).catch(error => console.warn('Gagal mencatat sesi pelanggan:', error));
+}
+let timerHeartbeatSesi = null;
+function mulaiHeartbeatSesi() {
+  if (IS_ADMIN || timerHeartbeatSesi) return;
+  const kirim = () => {
+    const sesi = bacaSesiPelanggan();
+    if (sesi && sesi.id && sesiPelangganAktif()) catatSesiPelanggan(sesi);
+  };
+  kirim();
+  timerHeartbeatSesi = setInterval(kirim, 30000);
+}
+let listenerManajemenSesi = null;
+function tampilkanManajemenSesi() {
+  if (!IS_ADMIN || !db) return;
+  if (listenerManajemenSesi) return;
+  listenerManajemenSesi = db.ref('sessions').on('value', snap => {
+    const data = snap.val() || {};
+    const daftar = Object.entries(data).map(([id, sesi]) => ({ id, ...(sesi || {}) }))
+      .sort((a,b) => Number(b.mulai || 0) - Number(a.mulai || 0));
+    const el = document.getElementById('isiSesi');
+    if (!el) return;
+    const sekarang = Date.now();
+    if (!daftar.length) {
+      el.innerHTML = '<p style="text-align:center;color:#667066;padding:24px 8px">Belum ada sesi pelanggan yang tercatat.</p>';
+      return;
+    }
+    el.innerHTML = daftar.map(sesi => {
+      const mulai = Number(sesi.mulai || 0);
+      const akhir = Number(sesi.berakhir || 0);
+      const aktif = akhir > sekarang;
+      const baruAktif = aktif && sekarang - Number(sesi.terakhirAktif || mulai) < 120000;
+      const status = aktif ? (baruAktif ? 'AKTIF' : 'MASIH BERLAKU · TIDAK AKTIF') : 'KEDALUWARSA';
+      const warna = aktif ? '#18733a' : '#8a4b28';
+      const waktu = n => n ? new Date(n).toLocaleString('id-ID', { dateStyle:'short', timeStyle:'short' }) : '-';
+      return '<article class="session-card"><div class="session-card-head"><strong>Sesi ' + String(sesi.id).slice(0,8) + '</strong><b style="color:' + warna + '">' + status + '</b></div><div class="session-meta">Mulai: ' + waktu(mulai) + '</div><div class="session-meta">Terakhir aktif: ' + waktu(Number(sesi.terakhirAktif || mulai)) + '</div><div class="session-meta">Berakhir: ' + waktu(akhir) + '</div></article>';
+    }).join('');
+  }, error => console.warn('Gagal memuat manajemen sesi:', error));
+}
+
 function mulaiSesiPelanggan() {
   const sekarang = new Date();
   if (!tokoSedangBuka(sekarang)) {
@@ -1235,7 +1291,10 @@ function mulaiSesiPelanggan() {
   }
   const mulai = sekarang.getTime();
   const berakhir = Math.min(mulai + DURASI_SESI_PELANGGAN, waktuTutupToko(sekarang));
-  localStorage.setItem(KUNCI_SESI_PELANGGAN, JSON.stringify({ mulai, berakhir }));
+  const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('sesi-' + mulai + '-' + Math.random().toString(36).slice(2, 10));
+  const sesi = { id, mulai, berakhir };
+  localStorage.setItem(KUNCI_SESI_PELANGGAN, JSON.stringify(sesi));
+  catatSesiPelanggan(sesi);
   perbaruiGerbangSesiPelanggan();
 }
 function tampilkanGerbangSesiPelanggan() {
@@ -1281,9 +1340,16 @@ function inisialisasiSesiPelanggan() {
     // Hapus penanda scan dari address bar agar refresh biasa tidak memulai sesi lagi.
     url.searchParams.delete("ozuka-scan");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
-    if (tokoSedangBuka()) mulaiSesiPelanggan();
+    if (tokoSedangBuka()) { mulaiSesiPelanggan(); mulaiHeartbeatSesi(); }
     else tampilkanGerbangSesiPelanggan();
   } else if (sesiPelangganAktif()) {
+    const sesiLama = bacaSesiPelanggan();
+    if (sesiLama && !sesiLama.id) {
+      sesiLama.id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('sesi-' + sesiLama.mulai + '-' + Math.random().toString(36).slice(2, 10));
+      localStorage.setItem(KUNCI_SESI_PELANGGAN, JSON.stringify(sesiLama));
+    }
+    catatSesiPelanggan(sesiLama);
+    mulaiHeartbeatSesi();
     perbaruiGerbangSesiPelanggan();
   } else {
     tampilkanGerbangSesiPelanggan();
