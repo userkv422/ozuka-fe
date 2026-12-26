@@ -1,14 +1,14 @@
 {
   "id": "./?oz-adm",
-  "name": "OZUKA Admin",
-  "short_name": "OZUKA Admin",
+  "name": "OZUKA",
+  "short_name": "OZUKA",
   "description": "Panel pengelolaan pesanan OZUKA-FE",
   "start_url": "./?oz-adm",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#E8EDD6",
-  "theme_color": "#123F1B",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "ozuka-admin-icon.svg",
