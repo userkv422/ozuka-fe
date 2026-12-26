@@ -20,8 +20,9 @@
       <button type="button" data-admin-page="menu" onclick="navigasiAdmin('menu')"><span>🍽️</span> Menu</button>
       <button type="button" data-admin-page="stock" onclick="navigasiAdmin('stock')"><span>📦</span> Stok &amp; Harga</button>
       <button type="button" data-admin-page="riwayat" onclick="navigasiAdmin('riwayat')"><span>🧾</span> Riwayat Pesanan</button>
+      <button type="button" data-admin-page="sesi" onclick="navigasiAdmin('sesi')"><span>👥</span> Manajemen Sesi</button>
     </nav>
-    <div class="admin-sidebar-note">Manajemen Sesi Pelanggan akan ditambahkan pada tahap berikutnya.</div>
+    
     <button class="admin-sidebar-logout" type="button" onclick="keluarModeAdmin()">Keluar Mode Admin</button>
   </aside>
 
@@ -68,6 +69,12 @@
       <!-- isi riwayat kamu -->
       <button onclick="hapusRiwayat()" style="background:#ff4444; color:white; border:none; padding:8px 12px; border-radius:8px; margin-top:10px; width:100%;">Hapus Riwayat</button>
     </div>
+  </div>
+
+  <div id="page-sesi" style="display:none">
+    <h3>Manajemen Sesi Pelanggan</h3>
+    <p class="session-note">Daftar perangkat yang memulai sesi melalui QR. Status aktif mengikuti batas waktu sesi; aktivitas terakhir diperbarui saat halaman pelanggan masih berjalan.</p>
+    <div id="isiSesi"><p style="text-align:center;color:#667066;padding:24px 8px">Memuat sesi pelanggan...</p></div>
   </div>
 
   <div id="page-stock" style="display:none">
@@ -139,6 +146,6 @@
       </div>
     </div>
   </div>
-<script src="script.js?v=10044-admin-clean-tabs"></script>
+<script src="script.js?v=10045-session-management"></script>
 </body>
 </html>
