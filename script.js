@@ -1052,6 +1052,7 @@ function pindahHalaman(nama) {
   document.getElementById('menu').style.display = nama === 'menu' ? '' : 'none';
   if (IS_ADMIN) {
     document.body.classList.toggle('admin-page-stock', nama === 'stock');
+    document.body.classList.toggle('admin-page-riwayat', nama === 'riwayat');
     sinkronkanNavigasiAdmin(nama);
   }
 }
@@ -1068,6 +1069,7 @@ function pulihkanHalamanAdmin() {
   document.querySelector('.kat-bar').style.display = halaman === 'menu' ? 'flex' : 'none';
   document.getElementById('menu').style.display = halaman === 'menu' ? '' : 'none';
   document.body.classList.toggle('admin-page-stock', halaman === 'stock');
+  document.body.classList.toggle('admin-page-riwayat', halaman === 'riwayat');
   sinkronkanNavigasiAdmin(halaman);
 }
 
