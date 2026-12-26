@@ -511,3 +511,25 @@ textarea {
 .admin-mode.admin-page-riwayat #menuSearch {
   display: none !important;
 }
+
+
+/* ===== MANAJEMEN SESI PELANGGAN ===== */
+#page-sesi {
+  width: calc(100% - 24px);
+  max-width: 936px;
+  margin: 10px auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 15px rgba(0,0,0,.08);
+}
+#page-sesi h3 { margin-top: 0; }
+.session-note { color: #667066; font-size: 13px; line-height: 1.5; }
+.session-card { padding: 13px; margin: 10px 0; border: 1px solid #dce5d7; border-radius: 12px; background: #fbfdf9; }
+.session-card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; font-size:13px; }
+.session-card-head b { font-size:11px; }
+.session-meta { color:#56645a; font-size:13px; margin-top:4px; }
+.admin-mode.admin-page-sesi #nama,
+.admin-mode.admin-page-sesi #meja,
+.admin-mode.admin-page-sesi #menuSearch { display:none !important; }
+@media (max-width:600px) { #page-sesi { width:calc(100% - 20px); } }
