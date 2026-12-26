@@ -500,3 +500,14 @@ textarea {
 .admin-mode.admin-page-stock #panelAdmin {
   display: block !important;
 }
+
+
+/* Sembunyikan input khusus pelanggan saat Admin membuka halaman operasional. */
+.admin-mode.admin-page-stock #nama,
+.admin-mode.admin-page-stock #meja,
+.admin-mode.admin-page-stock #menuSearch,
+.admin-mode.admin-page-riwayat #nama,
+.admin-mode.admin-page-riwayat #meja,
+.admin-mode.admin-page-riwayat #menuSearch {
+  display: none !important;
+}
