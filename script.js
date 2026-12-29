@@ -1380,79 +1380,74 @@ function perbaruiGerbangSesiPelanggan() {
     if (gate) gate.style.display = "none";
   } else tampilkanGerbangSesiPelanggan();
 }
-let streamScannerOZUKA = null;
-let frameScannerOZUKA = null;
+let scannerHtml5OZUKA = null;
 let scannerAktifOZUKA = false;
+let qrSedangDiprosesOZUKA = false;
 
-function tutupScannerOZUKA() {
+async function tutupScannerOZUKA() {
   scannerAktifOZUKA = false;
-  if (frameScannerOZUKA) cancelAnimationFrame(frameScannerOZUKA);
-  frameScannerOZUKA = null;
-  if (streamScannerOZUKA) {
-    streamScannerOZUKA.getTracks().forEach(track => track.stop());
-    streamScannerOZUKA = null;
+  const scanner = scannerHtml5OZUKA;
+  scannerHtml5OZUKA = null;
+  if (scanner) {
+    try {
+      if (scanner.isScanning) await scanner.stop();
+      scanner.clear();
+    } catch (error) {
+      console.warn("Penutupan kamera scanner:", error);
+    }
   }
   const modal = document.getElementById("ozukaQrScanner");
   if (modal) modal.remove();
 }
 
-async function prosesFrameScannerOZUKA(video, detector) {
-  if (!scannerAktifOZUKA) return;
-  if (video.readyState >= 2) {
-    try {
-      const hasil = await detector.detect(video);
-      if (hasil && hasil.length) {
-        const teks = String(hasil[0].rawValue || "").trim();
-        let tujuan;
-        try { tujuan = new URL(teks); } catch (_) { tujuan = null; }
-        if (tujuan && tujuan.origin === window.location.origin && tujuan.searchParams.get("ozuka-scan") === "1") {
-          scannerAktifOZUKA = false;
-          tutupScannerOZUKA();
-          window.location.href = tujuan.href;
-          return;
-        }
-        const status = document.getElementById("ozukaScannerStatus");
-        if (status) status.textContent = "QR bukan QR sesi OZUKA. Arahkan kamera ke QR yang tersedia di restoran.";
-      }
-    } catch (error) {
-      console.warn("Pemindaian QR:", error);
-    }
-  }
-  if (scannerAktifOZUKA) frameScannerOZUKA = requestAnimationFrame(() => prosesFrameScannerOZUKA(video, detector));
-}
-
 async function ingatkanScanQrUlang() {
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert("Kamera tidak tersedia. Pastikan OZUKA dibuka melalui HTTPS di Chrome, lalu coba lagi.");
+    alert("Kamera tidak tersedia. Buka OZUKA melalui HTTPS dan izinkan akses kamera di browser.");
     return;
   }
-  if (!("BarcodeDetector" in window)) {
-    alert("Pemindai QR bawaan belum didukung browser ini. Silakan buka OZUKA dengan Chrome versi terbaru.");
+  if (typeof window.Html5Qrcode !== "function") {
+    alert("Komponen pemindai belum berhasil dimuat. Periksa koneksi internet, lalu muat ulang OZUKA.");
     return;
   }
+  if (scannerHtml5OZUKA) return;
+
   let modal = document.getElementById("ozukaQrScanner");
   if (!modal) {
     modal = document.createElement("div");
     modal.id = "ozukaQrScanner";
-    modal.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(5,20,10,.94);display:flex;align-items:center;justify-content:center;padding:18px";
-    modal.innerHTML = '<div style="width:100%;max-width:430px;background:#fff;border-radius:20px;padding:20px;color:#183b20;text-align:center;box-shadow:0 15px 45px rgba(0,0,0,.3)"><div style="font-size:22px;font-weight:700;margin-bottom:8px">Scan QR OZUKA</div><p style="font-size:14px;line-height:1.5;color:#5d6b60;margin:0 0 15px">Arahkan kamera ke QR OZUKA-FE yang tersedia di restoran.</p><video id="ozukaQrVideo" autoplay muted playsinline style="width:100%;max-height:55vh;object-fit:cover;background:#101810;border-radius:14px"></video><p id="ozukaScannerStatus" style="font-size:13px;color:#526456;min-height:20px;margin:12px 0">Menyiapkan kamera...</p><button type="button" onclick="tutupScannerOZUKA()" style="width:100%;padding:13px;border:0;border-radius:11px;background:#e8eee5;color:#183b20;font-weight:700;font-size:15px">Batal</button></div>';
+    modal.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(5,20,10,.94);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";
+    modal.innerHTML = '<div style="width:100%;max-width:430px;background:#fff;border-radius:20px;padding:20px;color:#183b20;text-align:center;box-shadow:0 15px 45px rgba(0,0,0,.3)"><div style="font-size:22px;font-weight:700;margin-bottom:8px">Scan QR OZUKA</div><p style="font-size:14px;line-height:1.5;color:#5d6b60;margin:0 0 15px">Arahkan kamera belakang ke QR OZUKA-FE yang tersedia di restoran.</p><div id="ozukaQrReader" style="width:100%;overflow:hidden;border-radius:14px;background:#101810"></div><p id="ozukaScannerStatus" role="status" style="font-size:13px;color:#526456;min-height:20px;margin:12px 0">Meminta izin kamera...</p><button type="button" onclick="tutupScannerOZUKA()" style="width:100%;padding:13px;border:0;border-radius:11px;background:#e8eee5;color:#183b20;font-weight:700;font-size:15px">Batal</button></div>';
     document.body.appendChild(modal);
   }
+
   try {
-    const detector = new BarcodeDetector({ formats: ["qr_code"] });
-    streamScannerOZUKA = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-    const video = document.getElementById("ozukaQrVideo");
-    if (!video) { tutupScannerOZUKA(); return; }
-    video.srcObject = streamScannerOZUKA;
-    await video.play();
+    qrSedangDiprosesOZUKA = false;
     scannerAktifOZUKA = true;
     const status = document.getElementById("ozukaScannerStatus");
-    if (status) status.textContent = "Kamera aktif. Arahkan ke QR OZUKA-FE.";
-    prosesFrameScannerOZUKA(video, detector);
+    scannerHtml5OZUKA = new Html5Qrcode("ozukaQrReader", { verbose: false });
+    await scannerHtml5OZUKA.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+      async decodedText => {
+        if (!scannerAktifOZUKA || qrSedangDiprosesOZUKA) return;
+        let tujuan;
+        try { tujuan = new URL(String(decodedText || "").trim()); } catch (_) { tujuan = null; }
+        if (tujuan && tujuan.origin === window.location.origin && tujuan.searchParams.get("ozuka-scan") === "1") {
+          qrSedangDiprosesOZUKA = true;
+          scannerAktifOZUKA = false;
+          await tutupScannerOZUKA();
+          window.location.href = tujuan.href;
+          return;
+        }
+        if (status) status.textContent = "QR ini bukan QR sesi OZUKA. Silakan scan QR yang tersedia di restoran.";
+      },
+      () => {}
+    );
+    if (status && scannerAktifOZUKA) status.textContent = "Kamera aktif. Arahkan ke QR OZUKA-FE.";
   } catch (error) {
-    tutupScannerOZUKA();
     console.error("Kamera scanner OZUKA gagal:", error);
-    alert("Kamera tidak bisa dibuka. Izinkan akses kamera untuk Chrome, lalu coba lagi.");
+    await tutupScannerOZUKA();
+    alert("Kamera tidak bisa dibuka. Izinkan akses kamera untuk Safari/Chrome, lalu coba lagi.");
   }
 }
 function inisialisasiSesiPelanggan() {
