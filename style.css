@@ -548,3 +548,15 @@ textarea {
 .admin-mode.admin-page-stock #pageInfo {
   display: none !important;
 }
+
+
+/* Kategori menu dapat digeser pada layar kecil agar semua tab tetap terbaca. */
+.kat-bar {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.kat-btn {
+  flex: 0 0 auto;
+  min-width: 88px;
+  white-space: nowrap;
+}
