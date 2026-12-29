@@ -545,3 +545,8 @@ textarea {
 .admin-mode.admin-page-sesi #catatan {
   display: none !important;
 }
+
+.admin-mode.admin-page-stock #pageInfo,
+.admin-mode.admin-page-riwayat #pageInfo {
+  display: none !important;
+}
