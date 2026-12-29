@@ -1566,3 +1566,67 @@ if (!IS_ADMIN) {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inisialisasiSesiPelanggan, { once: true });
   else inisialisasiSesiPelanggan();
 }
+
+
+// --- NOTIFIKASI PUSH ADMIN VIA FIREBASE CLOUD MESSAGING ---
+const OZUKA_VAPID_PUBLIC_KEY = "BHuNk7Npyzbmzx861-TPrNAmruXCvJ3YtFnooGZ7ym9RRkhqBbzOkCXJKANLw-TlyhYu91zQBapxvJZSvPYKjs0";
+let ozukaMessagingAdmin = null;
+let ozukaPushListenerTerpasang = false;
+
+async function aktifkanNotifikasiAdmin() {
+  if (!IS_ADMIN) return;
+  const tombol = document.getElementById("adminEnablePush");
+  if (tombol) { tombol.disabled = true; tombol.textContent = "Mengaktifkan..."; }
+  try {
+    if (!("serviceWorker" in navigator) || !("Notification" in window) || !window.firebase || !firebase.messaging) {
+      throw new Error("Browser ini belum mendukung notifikasi web.");
+    }
+    if (!db) throw new Error("Firebase Database belum tersambung.");
+    const didukung = await firebase.messaging.isSupported();
+    if (!didukung) throw new Error("Fitur Firebase Cloud Messaging tidak didukung browser ini.");
+    const izin = await Notification.requestPermission();
+    if (izin !== "granted") throw new Error("Izin notifikasi belum diberikan. Izinkan notifikasi untuk situs OZUKA di Chrome.");
+    const registrasi = await navigator.serviceWorker.register("./sw-admin.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    ozukaMessagingAdmin = firebase.messaging();
+    const token = await ozukaMessagingAdmin.getToken({
+      vapidKey: OZUKA_VAPID_PUBLIC_KEY,
+      serviceWorkerRegistration: registrasi
+    });
+    if (!token) throw new Error("Token FCM belum berhasil dibuat. Coba lagi.");
+    const tokenLama = localStorage.getItem("ozuka_admin_fcm_token");
+    let key = localStorage.getItem("ozuka_admin_fcm_token_key");
+    if (!key || tokenLama !== token) {
+      const ref = db.ref("adminFcmTokens").push();
+      key = ref.key;
+      await ref.set({ token, device: navigator.userAgent, platform: "web", updatedAt: Date.now(), active: true });
+      localStorage.setItem("ozuka_admin_fcm_token_key", key);
+      localStorage.setItem("ozuka_admin_fcm_token", token);
+    } else {
+      await db.ref("adminFcmTokens/" + key).update({ token, updatedAt: Date.now(), active: true });
+    }
+    if (!ozukaPushListenerTerpasang) {
+      ozukaMessagingAdmin.onMessage(payload => {
+        const n = payload.notification || {};
+        if (Notification.permission === "granted") {
+          try { new Notification(n.title || "Pesanan Baru - OZUKA", { body: n.body || "Pesanan baru diterima.", icon: "./ozuka-admin-icon.svg" }); }
+          catch (error) { console.warn("Notifikasi saat halaman terbuka:", error); }
+        }
+      });
+      ozukaPushListenerTerpasang = true;
+    }
+    if (tombol) { tombol.textContent = "✓ Notifikasi Aktif di HP Ini"; tombol.style.background = "#287a3d"; }
+    alert("Notifikasi OZUKA berhasil diaktifkan di perangkat ini.");
+  } catch (error) {
+    console.error("Aktivasi FCM Admin gagal:", error);
+    alert(error.message || "Notifikasi belum berhasil diaktifkan.");
+    if (tombol) tombol.textContent = "🔔 Aktifkan Notifikasi di HP Ini";
+  } finally {
+    if (tombol) tombol.disabled = false;
+  }
+}
+
+if (IS_ADMIN) {
+  const tombolPushAdmin = document.getElementById("adminEnablePush");
+  if (tombolPushAdmin) tombolPushAdmin.style.display = "block";
+}
