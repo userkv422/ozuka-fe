@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css?v=bbq-grill-category-1">
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
 </head>
 <body>
   <button id="adminSidebarToggle" class="admin-sidebar-toggle" type="button" onclick="toggleAdminSidebar()" aria-label="Buka menu Admin" aria-controls="adminSidebar" aria-expanded="false">☰</button>
@@ -29,6 +30,7 @@
     <h1> OZUKA-FE</h1>
     <p>Scan - Pilih - Order</p>
     <span class="adminBadge" id="adminBadge">MODE ADMIN / KASIR</span>
+    <button id="adminEnablePush" type="button" onclick="aktifkanNotifikasiAdmin()" style="display:none;margin:10px auto 0;padding:11px 16px;border:0;border-radius:10px;background:#123f1b;color:#fff;font-weight:bold;font-size:14px">🔔 Aktifkan Notifikasi di HP Ini</button>
     <div id="adminNewOrderAlert" role="button" tabindex="0" aria-label="Buka pesanan baru" onclick="bukaPesananBaru()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();bukaPesananBaru()}" style="display:none;margin:10px auto 0;padding:11px 14px;max-width:520px;border-radius:10px;background:#fff0c2;color:#704900;font-weight:bold;font-size:14px;cursor:pointer"></div>
   </header>
 
@@ -147,6 +149,6 @@
     </div>
   </div>
 <script src="https://unpkg.com/html5-qrcode@2.3.9/html5-qrcode.min.js"></script>
-  <script src="script.js?v=10053-qr-modal-cleanup"></script>
+  <script src="script.js?v=10054-fcm-web-push"></script>
 </body>
 </html>
