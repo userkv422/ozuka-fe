@@ -14,6 +14,7 @@ body {
 
 /* ===== HEADER ===== */
 header {
+  position: relative;
   background: #123F1B;
   color: #E8EDD6;
   padding: 22px 16px;
@@ -310,7 +311,7 @@ textarea {
 
 .admin-mode .admin-sidebar-toggle {
   display: flex;
-  position: fixed;
+  position: absolute;
   top: 14px;
   left: 14px;
   z-index: 10000002;
