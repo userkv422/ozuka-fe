@@ -300,6 +300,11 @@ function renderRiwayat() {
 }
 
 function nextPage() {
+  if (IS_ADMIN && document.body.classList.contains('admin-page-riwayat')) {
+    const total = Math.max(1, Math.ceil(riwayatOrder.length / orderPerHalamanAdmin));
+    if (halamanRiwayatAdmin < total) { halamanRiwayatAdmin++; renderRiwayat(); }
+    return;
+  }
   if (IS_ADMIN && document.body.classList.contains('admin-page-sesi')) {
     const total = Math.max(1, Math.ceil(daftarSesiAdmin.length / sesiPerHalaman));
     if (halamanSesiAdmin < total) { halamanSesiAdmin++; renderHalamanSesiAdmin(); }
@@ -310,6 +315,10 @@ function nextPage() {
 }
 
 function prevPage() {
+  if (IS_ADMIN && document.body.classList.contains('admin-page-riwayat')) {
+    if (halamanRiwayatAdmin > 1) { halamanRiwayatAdmin--; renderRiwayat(); }
+    return;
+  }
   if (IS_ADMIN && document.body.classList.contains('admin-page-sesi')) {
     if (halamanSesiAdmin > 1) { halamanSesiAdmin--; renderHalamanSesiAdmin(); }
     return;
@@ -627,10 +636,18 @@ function renderRiwayat() {
   if (!box) return;
   if (!riwayatOrder.length) {
     box.innerHTML = '<p>Belum ada pesanan.</p>';
+    const infoKosong = document.getElementById('pageInfo');
+    if (infoKosong && IS_ADMIN && document.body.classList.contains('admin-page-riwayat')) infoKosong.textContent = 'Halaman 1 dari 1';
     renderCustomerOrderStatus();
     return;
   }
-  const daftar = riwayatOrder.slice().reverse().map(o => {
+  const daftarSemua = riwayatOrder.slice().reverse();
+  const totalHalaman = Math.max(1, Math.ceil(daftarSemua.length / orderPerHalamanAdmin));
+  halamanRiwayatAdmin = Math.min(Math.max(1, halamanRiwayatAdmin), totalHalaman);
+  const daftarHalaman = IS_ADMIN && document.body.classList.contains('admin-page-riwayat')
+    ? daftarSemua.slice((halamanRiwayatAdmin - 1) * orderPerHalamanAdmin, halamanRiwayatAdmin * orderPerHalamanAdmin)
+    : daftarSemua;
+  const daftar = daftarHalaman.map(o => {
     const selesai = o.status === 'Selesai';
     const terpilih = selectedOrderKeyForPrint === o.firebaseKey;
     const tombol = (IS_ADMIN && !selesai) ? `<br><button onclick="event.stopPropagation();tandaiSelesai('${o.no}')" style="background:#4CAF50;color:white;border:none;padding:8px 12px;border-radius:8px;margin-top:6px">✅ Tandai Selesai</button>` : '';
@@ -643,9 +660,12 @@ function renderRiwayat() {
     ? `<button onclick="cetakStrukOrderBluetooth(selectedOrderKeyForPrint)" ${selectedOrderKeyForPrint ? '' : 'disabled'} style="width:100%;background:${selectedOrderKeyForPrint ? '#123F1B' : '#999'};color:white;border:none;padding:11px 12px;border-radius:8px;margin:8px 0;font-weight:bold">${selectedOrderKeyForPrint ? '🖨️ Cetak Pesanan Terpilih' : 'Pilih satu pesanan untuk dicetak'}</button>`
     : '';
   box.innerHTML = tombolCetak + daftar;
+  const info = document.getElementById('pageInfo');
+  if (info && IS_ADMIN && document.body.classList.contains('admin-page-riwayat')) {
+    info.textContent = 'Halaman ' + halamanRiwayatAdmin + ' dari ' + totalHalaman;
+  }
   renderCustomerOrderStatus();
 }
-
 function renderCustomerOrderStatus() {
   const box = document.getElementById("customerOrderStatus");
   if (!box) return;
@@ -1050,6 +1070,7 @@ function navigasiAdmin(nama) {
 function pindahHalaman(nama) {
   // Simpan tab terakhir agar tetap terbuka setelah halaman di-refresh.
   if (nama === 'sesi') halamanSesiAdmin = 1;
+  if (nama === 'riwayat') halamanRiwayatAdmin = 1;
   if (IS_ADMIN) localStorage.setItem('ozuka_halaman_admin', nama);
 
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1074,6 +1095,7 @@ function pindahHalaman(nama) {
 function pulihkanHalamanAdmin() {
   if (!IS_ADMIN) return;
   halamanSesiAdmin = 1;
+  halamanRiwayatAdmin = 1;
   const terakhir = localStorage.getItem('ozuka_halaman_admin');
   const halaman = ['menu', 'stock', 'riwayat', 'sesi'].includes(terakhir) ? terakhir : 'menu';
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1270,6 +1292,8 @@ let listenerManajemenSesi = null;
 let daftarSesiAdmin = [];
 let halamanSesiAdmin = 1;
 const sesiPerHalaman = 5;
+let halamanRiwayatAdmin = 1;
+const orderPerHalamanAdmin = 5;
 
 function renderHalamanSesiAdmin() {
   const el = document.getElementById('isiSesi');
