@@ -1,8 +1,44 @@
-// Service worker minimal untuk PWA Admin OZUKA.
-// Tidak menyimpan/cache halaman agar data pesanan selalu dimuat dari jaringan.
-self.addEventListener("install", event => {
-  self.skipWaiting();
+// Service worker PWA Admin + Firebase Cloud Messaging OZUKA.
+importScripts("https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js");
+
+firebase.initializeApp({
+  apiKey: "AIzaSyDrpQJIzhcY3R495k9TgmbbLeOvDt9SZio",
+  authDomain: "ozuka-fe.firebaseapp.com",
+  projectId: "ozuka-fe",
+  storageBucket: "ozuka-fe.firebasestorage.app",
+  messagingSenderId: "199268087560",
+  appId: "1:199268087560:web:b2fc733d0fbc59a51bdebd"
 });
-self.addEventListener("activate", event => {
-  event.waitUntil(self.clients.claim());
+
+const messaging = firebase.messaging();
+messaging.onBackgroundMessage(payload => {
+  const notification = payload.notification || {};
+  const title = notification.title || "Pesanan Baru - OZUKA";
+  const options = {
+    body: notification.body || "Pesanan baru diterima.",
+    icon: "./ozuka-admin-icon.svg",
+    badge: "./ozuka-admin-icon.svg",
+    data: { url: "./?oz-adm" }
+  };
+  self.registration.showNotification(title, options);
 });
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const targetUrl = new URL("./?oz-adm", self.location.origin).href;
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clientsList) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(targetUrl);
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(targetUrl);
+  })());
+});
+
+self.addEventListener("install", event => { self.skipWaiting(); });
+self.addEventListener("activate", event => { event.waitUntil(self.clients.claim()); });
