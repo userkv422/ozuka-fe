@@ -539,8 +539,8 @@ textarea {
 .admin-mode.admin-page-stock #menuPaginationControls {
   display: none !important;
 }
-.admin-mode.admin-page-stock #catatan,
-.admin-mode.admin-page-sesi #catatan {
+.admin-mode.admin-page-sesi #catatan,
+.admin-mode.admin-page-riwayat #catatan {
   display: none !important;
 }
 
