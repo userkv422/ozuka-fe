@@ -533,3 +533,15 @@ textarea {
 .admin-mode.admin-page-sesi #meja,
 .admin-mode.admin-page-sesi #menuSearch { display:none !important; }
 @media (max-width:600px) { #page-sesi { width:calc(100% - 20px); } }
+
+
+/* Kontrol halaman dan catatan hanya ditampilkan pada tab yang memerlukannya. */
+.admin-mode.admin-page-stock #menuPaginationControls,
+.admin-mode.admin-page-riwayat #menuPaginationControls {
+  display: none !important;
+}
+.admin-mode.admin-page-stock #catatan,
+.admin-mode.admin-page-riwayat #catatan,
+.admin-mode.admin-page-sesi #catatan {
+  display: none !important;
+}
