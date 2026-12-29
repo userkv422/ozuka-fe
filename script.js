@@ -300,11 +300,20 @@ function renderRiwayat() {
 }
 
 function nextPage() {
+  if (IS_ADMIN && document.body.classList.contains('admin-page-sesi')) {
+    const total = Math.max(1, Math.ceil(daftarSesiAdmin.length / sesiPerHalaman));
+    if (halamanSesiAdmin < total) { halamanSesiAdmin++; renderHalamanSesiAdmin(); }
+    return;
+  }
   let t = Math.ceil(getFiltered().length / perPage);
   if (page < t) { page++; render(); }
 }
 
 function prevPage() {
+  if (IS_ADMIN && document.body.classList.contains('admin-page-sesi')) {
+    if (halamanSesiAdmin > 1) { halamanSesiAdmin--; renderHalamanSesiAdmin(); }
+    return;
+  }
   if (page > 1) { page--; render(); }
 }
 
@@ -1040,6 +1049,7 @@ function navigasiAdmin(nama) {
 
 function pindahHalaman(nama) {
   // Simpan tab terakhir agar tetap terbuka setelah halaman di-refresh.
+  if (nama === 'sesi') halamanSesiAdmin = 1;
   if (IS_ADMIN) localStorage.setItem('ozuka_halaman_admin', nama);
 
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1063,6 +1073,7 @@ function pindahHalaman(nama) {
 
 function pulihkanHalamanAdmin() {
   if (!IS_ADMIN) return;
+  halamanSesiAdmin = 1;
   const terakhir = localStorage.getItem('ozuka_halaman_admin');
   const halaman = ['menu', 'stock', 'riwayat', 'sesi'].includes(terakhir) ? terakhir : 'menu';
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1256,30 +1267,46 @@ function mulaiHeartbeatSesi() {
   timerHeartbeatSesi = setInterval(kirim, 30000);
 }
 let listenerManajemenSesi = null;
-function tampilkanManajemenSesi() {
-  if (!IS_ADMIN || !db) return;
-  if (listenerManajemenSesi) return;
-  listenerManajemenSesi = db.ref('sessions').on('value', snap => {
-    const data = snap.val() || {};
-    const daftar = Object.entries(data).map(([id, sesi]) => ({ id, ...(sesi || {}) }))
-      .sort((a,b) => Number(b.mulai || 0) - Number(a.mulai || 0));
-    const el = document.getElementById('isiSesi');
-    if (!el) return;
+let daftarSesiAdmin = [];
+let halamanSesiAdmin = 1;
+const sesiPerHalaman = 5;
+
+function renderHalamanSesiAdmin() {
+  const el = document.getElementById('isiSesi');
+  if (!el) return;
+  const totalHalaman = Math.max(1, Math.ceil(daftarSesiAdmin.length / sesiPerHalaman));
+  halamanSesiAdmin = Math.min(Math.max(1, halamanSesiAdmin), totalHalaman);
+  const mulaiIndex = (halamanSesiAdmin - 1) * sesiPerHalaman;
+  const daftarHalaman = daftarSesiAdmin.slice(mulaiIndex, mulaiIndex + sesiPerHalaman);
+  if (!daftarSesiAdmin.length) {
+    el.innerHTML = '<p style="text-align:center;color:#667066;padding:24px 8px">Belum ada sesi pelanggan yang tercatat.</p>';
+  } else {
     const sekarang = Date.now();
-    if (!daftar.length) {
-      el.innerHTML = '<p style="text-align:center;color:#667066;padding:24px 8px">Belum ada sesi pelanggan yang tercatat.</p>';
-      return;
-    }
-    el.innerHTML = daftar.map(sesi => {
+    const waktu = n => n ? new Date(n).toLocaleString('id-ID', { dateStyle:'short', timeStyle:'short' }) : '-';
+    el.innerHTML = daftarHalaman.map(sesi => {
       const mulai = Number(sesi.mulai || 0);
       const akhir = Number(sesi.berakhir || 0);
       const aktif = akhir > sekarang;
       const baruAktif = aktif && sekarang - Number(sesi.terakhirAktif || mulai) < 120000;
       const status = aktif ? (baruAktif ? 'AKTIF' : 'MASIH BERLAKU · TIDAK AKTIF') : 'KEDALUWARSA';
       const warna = aktif ? '#18733a' : '#8a4b28';
-      const waktu = n => n ? new Date(n).toLocaleString('id-ID', { dateStyle:'short', timeStyle:'short' }) : '-';
       return '<article class="session-card"><div class="session-card-head"><strong>Sesi ' + String(sesi.id).slice(0,8) + '</strong><b style="color:' + warna + '">' + status + '</b></div><div class="session-meta">Mulai: ' + waktu(mulai) + '</div><div class="session-meta">Terakhir aktif: ' + waktu(Number(sesi.terakhirAktif || mulai)) + '</div><div class="session-meta">Berakhir: ' + waktu(akhir) + '</div></article>';
     }).join('');
+  }
+  const info = document.getElementById('pageInfo');
+  if (info) info.textContent = 'Halaman ' + halamanSesiAdmin + ' dari ' + totalHalaman;
+}
+
+function tampilkanManajemenSesi() {
+  if (!IS_ADMIN || !db) return;
+  if (listenerManajemenSesi) { renderHalamanSesiAdmin(); return; }
+  listenerManajemenSesi = db.ref('sessions').on('value', snap => {
+    const data = snap.val() || {};
+    daftarSesiAdmin = Object.entries(data).map(([id, sesi]) => ({ id, ...(sesi || {}) }))
+      .sort((a,b) => Number(b.mulai || 0) - Number(a.mulai || 0));
+    const totalHalaman = Math.max(1, Math.ceil(daftarSesiAdmin.length / sesiPerHalaman));
+    halamanSesiAdmin = Math.min(halamanSesiAdmin, totalHalaman);
+    renderHalamanSesiAdmin();
   }, error => console.warn('Gagal memuat manajemen sesi:', error));
 }
 
