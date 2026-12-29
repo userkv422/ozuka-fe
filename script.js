@@ -135,6 +135,36 @@ let menus = [
   { id: 126, kat: "Lain Lain", nama: "Baso per 2 pcs", desc: "Baso tambahan 2 pcs", harga: 6000, img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300" },
   { id: 127, kat: "Lain Lain", nama: "Pangsit per 2 pcs", desc: "Pangsit tambahan 2 pcs", harga: 6000, img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300" },
   { id: 128, kat: "Lain Lain", nama: "Ayam Charsiu per porsi", desc: "Ayam charsiu tambahan 1 porsi", harga: 10000, img: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=300" },
+  // --- BBQ & GRILL OZUKA ---
+  { id: 130, kat: "BBQ & Grill", nama: "Paket 50K - Bakso + Sayur", desc: "Bakso dan sayur dengan kuah kaldu", harga: 50000, img: IMG_AYAM },
+  { id: 131, kat: "BBQ & Grill", nama: "Paket Komplit 110K", desc: "Baso, sayur, kuah kaldu, dan BBQ komplit", harga: 110000, img: IMG_AYAM },
+  { id: 132, kat: "BBQ & Grill", nama: "Paket Komplit BBQ 85K", desc: "BBQ komplit, puding 2, nasi 2, dan teapot untuk 2 orang", harga: 85000, img: IMG_AYAM },
+  { id: 133, kat: "BBQ & Grill", nama: "Paket Suki Bakso Sayur 85K", desc: "Bakso, sayur, puding 2, nasi 2, dan Lemon Tea 2", harga: 85000, img: IMG_AYAM },
+  { id: 134, kat: "BBQ & Grill", nama: "Paket Ramen 45K", desc: "Paket ramen untuk 2 orang", harga: 45000, img: IMG_MIE },
+  { id: 135, kat: "BBQ & Grill", nama: "Sapi", desc: "Daging sapi untuk BBQ", harga: 12000, img: IMG_AYAM },
+  { id: 136, kat: "BBQ & Grill", nama: "Shortplate Beef Slice", desc: "Irisan shortplate beef", harga: 17500, img: IMG_AYAM },
+  { id: 137, kat: "BBQ & Grill", nama: "Wagyu Beef Cube", desc: "Potongan wagyu beef cube", harga: 20000, img: IMG_AYAM },
+  { id: 138, kat: "BBQ & Grill", nama: "Beef Mozarella", desc: "Beef mozzarella per pcs", harga: 7000, img: IMG_AYAM },
+  { id: 139, kat: "BBQ & Grill", nama: "Beef Enoki Roll", desc: "Beef enoki roll per pcs", harga: 5000, img: IMG_AYAM },
+  { id: 140, kat: "BBQ & Grill", nama: "Ayam", desc: "Potongan ayam untuk BBQ", harga: 10000, img: IMG_AYAM },
+  { id: 141, kat: "BBQ & Grill", nama: "Cumi", desc: "Cumi untuk BBQ", harga: 12000, img: IMG_AYAM },
+  { id: 142, kat: "BBQ & Grill", nama: "Udang", desc: "Udang untuk BBQ", harga: 12000, img: IMG_AYAM },
+  { id: 143, kat: "BBQ & Grill", nama: "Tahu Jepang", desc: "Tahu Jepang per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 144, kat: "BBQ & Grill", nama: "Soun", desc: "Soun per porsi", harga: 3000, img: IMG_MIE },
+  { id: 145, kat: "BBQ & Grill", nama: "Kwetiau", desc: "Kwetiau per porsi", harga: 3000, img: IMG_MIE },
+  { id: 146, kat: "BBQ & Grill", nama: "Mie Udon", desc: "Mie udon per porsi", harga: 4000, img: IMG_MIE },
+  { id: 147, kat: "BBQ & Grill", nama: "Pakcoy", desc: "Pakcoy per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 148, kat: "BBQ & Grill", nama: "Sawi Putih", desc: "Sawi putih per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 149, kat: "BBQ & Grill", nama: "Kangkung", desc: "Kangkung per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 150, kat: "BBQ & Grill", nama: "Jamur Enoki", desc: "Jamur enoki per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 151, kat: "BBQ & Grill", nama: "Brokoli", desc: "Brokoli per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 152, kat: "BBQ & Grill", nama: "Kembang Kol", desc: "Kembang kol per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 153, kat: "BBQ & Grill", nama: "Jagung Semi", desc: "Jagung semi per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 154, kat: "BBQ & Grill", nama: "Jamur Lember", desc: "Jamur lember per porsi", harga: 3000, img: IMG_SNACK },
+  { id: 155, kat: "BBQ & Grill", nama: "Sate Seafood Tusuk Kombinasi (1 pcs)", desc: "Sate seafood tusuk kombinasi, 10.000/pcs", harga: 10000, img: IMG_AYAM },
+  { id: 156, kat: "BBQ & Grill", nama: "Sate Seafood Tusuk Kombinasi (3 pcs)", desc: "Paket 3 tusuk sate seafood kombinasi", harga: 25000, img: IMG_AYAM },
+  { id: 157, kat: "BBQ & Grill", nama: "Aneka Suki", desc: "Aneka pilihan suki, 3.000/pcs", harga: 3000, img: IMG_SNACK },
+
 ];
 
 // Foto lokal diprioritaskan agar URL lama di Firebase tidak menimpa foto baru.
@@ -198,7 +228,16 @@ if (db) {
   db.ref('menus').on('value', (snap) => {
     let data = snap.val();
     if (data) {
-      menus = terapkanFotoMenu(data);
+      const dataMenu = Array.isArray(data) ? data.slice() : Object.values(data || {});
+      const idTersedia = new Set(dataMenu.map(item => Number(item.id)));
+      const menuTambahan = menus.filter(item => item.kat === "BBQ & Grill" && !idTersedia.has(Number(item.id)));
+      if (menuTambahan.length) {
+        const gabungan = dataMenu.concat(menuTambahan);
+        db.ref('menus').set(gabungan);
+        menus = terapkanFotoMenu(gabungan);
+      } else {
+        menus = terapkanFotoMenu(dataMenu);
+      }
       render();
     } else {
       db.ref('menus').set(menus);
