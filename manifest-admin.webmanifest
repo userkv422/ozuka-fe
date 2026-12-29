@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#123F1B",
+  "theme_color": "#123F1B",
   "icons": [
     {
       "src": "ozuka-admin-icon.svg",
