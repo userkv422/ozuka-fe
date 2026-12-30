@@ -1023,7 +1023,7 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
     isi += rupiah(harga * qty) + "\n";
   }
   isi += rataKiri + garis + "\n";
-  isi += rataKanan + "TOTAL : " + rupiah(o.total) + "\n";
+  isi += rataKiri + "TOTAL : " + rupiah(o.total) + "\n";
   isi += rataKiri + "No.Struk : " + noStruk + "\n\n";
   isi += rataTengah + "** Terima Kasih **\nBuka Setiap Hari\nPkl 08:00 - 20:00\n\n\n";
   try {
