@@ -1005,58 +1005,36 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
   if (!o) { alert("Data pesanan tidak ditemukan."); return; }
   const items = Array.isArray(o.items) ? o.items : [];
   if (!items.length) { alert("Detail item pesanan ini tidak tersedia."); return; }
-
   const garis = "--------------------------------";
-  const waktuStruk = o.timestamp
-    ? new Date(o.timestamp).toLocaleDateString("id-ID") + " " +
-      new Date(o.timestamp).toLocaleTimeString("id-ID", { hour12: false })
-    : (o.waktu || "-").replace(",", "");
+  const waktuStruk = o.timestamp ? new Date(o.timestamp).toLocaleDateString("id-ID") + " " + new Date(o.timestamp).toLocaleTimeString("id-ID", { hour12: false }) : (o.waktu || "-").replace(",", "");
   const noStruk = o.noStruk || String(Number(o.timestamp || Date.now()) % 1000000).padStart(6, "0");
-
-  // ESC/POS: rata tengah untuk seluruh isi struk.
-  let isi = "\x1B\x61\x00";
-  isi += "             OZUKA-FE\n";
-  isi += "     Jln. Hos Cokroaminoto No. 73\n";
-  isi += "      (Lantai 2 Local Barbershop)\n";
-  isi += "           Cianjur - 43214\n";
-  isi += garis + "\n";
-  isi += `Nama : ${o.nama || "Customer"}\n`;
-  isi += `${o.meja || "-"}\n`;
-  isi += `Waktu : ${waktuStruk}\n`;
-  isi += garis + "\n";
-
+  const rupiah = angka => "Rp. " + Number(angka || 0).toLocaleString("en-US");
+  const rataTengah = "\x1B\x61\x01";
+  const rataKiri = "\x1B\x61\x00";
+  const rataKanan = "\x1B\x61\x02";
+  let isi = rataTengah + "OZUKA-FE\n" + "Jln. Hos Cokroaminoto No. 73\n" + "(Lantai 2 Local Barbershop)\n" + "Cianjur - 43214\n";
+  isi += rataKiri + garis + "\n";
+  isi += "Nama : " + (o.nama || "Customer") + "\n" + (o.meja || "-") + "\n" + "Waktu : " + waktuStruk + "\n" + garis + "\n";
   for (const item of items) {
     const qty = Number(item.qty || 0);
     const harga = Number(item.harga || 0);
-    isi += `${item.nama || "Menu"} x${qty}\n`;
-    if (item.gula && item.gula !== "-") isi += `  ${item.gula} - ${item.es || "-"}\n`;
-    isi += `Rp. ${(harga * qty).toLocaleString("en-US")}\n`;
+    isi += (item.nama || "Menu") + " x" + qty + "\n";
+    if (item.gula && item.gula !== "-") isi += "  " + item.gula + " - " + (item.es || "-") + "\n";
+    isi += rupiah(harga * qty) + "\n";
   }
-
-  isi += garis + "\n";
-  isi += `TOTAL : Rp. ${Number(o.total || 0).toLocaleString("en-US")}\n`;
-  isi += `No.Struk : ${noStruk}\n\n`;
-  isi += "       ** Terima Kasih **\n";
-  isi += "         Buka Setiap Hari\n";
-  isi += "          Pkl 08:00 - 20:00\n\n\n";
-
+  isi += rataKiri + garis + "\n";
+  isi += rataKanan + "TOTAL : " + rupiah(o.total) + "\n";
+  isi += rataKiri + "No.Struk : " + noStruk + "\n\n";
+  isi += rataTengah + "** Terima Kasih **\nBuka Setiap Hari\nPkl 08:00 - 20:00\n\n\n";
   try {
-    if (!navigator.bluetooth) {
-      alert("HP ini tidak mendukung Bluetooth Web. Coba buka di Chrome Android.");
-      return;
-    }
-    const device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb']
-    });
+    if (!navigator.bluetooth) { alert("HP ini tidak mendukung Bluetooth Web. Coba buka di Chrome Android."); return; }
+    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "0000ff00-0000-1000-8000-00805f9b34fb"] });
     const server = await device.gatt.connect();
     const services = await server.getPrimaryServices();
     let charToUse = null;
     for (const service of services) {
       const chars = await service.getCharacteristics();
-      for (const ch of chars) {
-        if (ch.properties.write || ch.properties.writeWithoutResponse) { charToUse = ch; break; }
-      }
+      for (const ch of chars) { if (ch.properties.write || ch.properties.writeWithoutResponse) { charToUse = ch; break; } }
       if (charToUse) break;
     }
     if (!charToUse) { alert("Printer terhubung, tetapi tidak ditemukan jalur cetak."); return; }
@@ -1066,10 +1044,8 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
       if (charToUse.properties.writeWithoutResponse) await charToUse.writeValueWithoutResponse(chunk);
       else await charToUse.writeValue(chunk);
     }
-    alert(`Struk No. ${noStruk} berhasil dikirim ke printer!`);
-  } catch (e) {
-    alert("Gagal mencetak / koneksi dibatalkan: " + e.message);
-  }
+    alert("Struk No. " + noStruk + " berhasil dikirim ke printer!");
+  } catch (e) { alert("Gagal mencetak / koneksi dibatalkan: " + e.message); }
 }
 
 function clearOrders() {
