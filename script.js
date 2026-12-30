@@ -18,6 +18,42 @@ if (window.firebase && typeof firebase.initializeApp === 'function') {
 }
 
 const NO_WA = "6288809391903";
+
+/* Popup informasi OZUKA menggantikan alert bawaan browser agar tampil konsisten di HP. */
+function ozukaAlert(pesan) {
+  const lama = document.getElementById("ozukaInfoPopup");
+  if (lama) lama.remove();
+  const teks = String(pesan ?? "");
+  const gagal = /(gagal|error|tidak|belum|habis|salah|dibatalkan|failed)/i.test(teks);
+  const overlay = document.createElement("div");
+  overlay.id = "ozukaInfoPopup";
+  overlay.className = "ozuka-info-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "ozukaInfoTitle");
+  const panel = document.createElement("div");
+  panel.className = "ozuka-info-card";
+  const icon = document.createElement("div");
+  icon.className = "ozuka-info-icon " + (gagal ? "is-error" : "is-success");
+  icon.textContent = gagal ? "!" : "✓";
+  const title = document.createElement("h2");
+  title.id = "ozukaInfoTitle";
+  title.textContent = gagal ? "Perlu diperiksa" : "Berhasil";
+  const body = document.createElement("p");
+  body.className = "ozuka-info-message";
+  body.textContent = teks;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ozuka-info-button";
+  button.textContent = "Oke";
+  button.addEventListener("click", () => overlay.remove());
+  overlay.addEventListener("click", event => { if (event.target === overlay) overlay.remove(); });
+  panel.append(icon, title, body, button);
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+  button.focus();
+}
+
 let IS_ADMIN = new URLSearchParams(window.location.search).has('oz-adm');
 if (IS_ADMIN) document.body.classList.add('admin-mode');
 
@@ -397,7 +433,7 @@ function prevPage() {
 function add(id) {
   let m = menus.find(x => x.id == id);
   if (!m) return;
-  if (m.stok <= 0) { alert('Stok habis!'); return; }
+  if (m.stok <= 0) { ozukaAlert('Stok habis!'); return; }
   let gula = m.kat == 'Minuman' ? (pilihGula[id] || 'Normal Sugar') : '-';
   let es = m.kat == 'Minuman' ? (pilihEs[id] || 'Normal Ice') : '-';
   let key = id + '|' + gula + '|' + es;
@@ -439,11 +475,11 @@ let sedangMenyimpanOrder = false;
 function checkout() {
   if (!IS_ADMIN && typeof sesiPelangganAktif === "function" && !sesiPelangganAktif()) {
     tampilkanGerbangSesiPelanggan();
-    alert("Sesi sudah berakhir. Mulai sesi baru dulu ya.");
+    ozukaAlert("Sesi sudah berakhir. Mulai sesi baru dulu ya.");
     return;
   }
   if (!cart || Object.keys(cart).length === 0) {
-    alert("Pilih menu dulu ya!");
+    ozukaAlert("Pilih menu dulu ya!");
     return;
   }
 
@@ -454,7 +490,7 @@ function checkout() {
   }).filter(Boolean);
 
   if (!items.length) {
-    alert("Menu di keranjang tidak ditemukan. Silakan pilih ulang ya!");
+    ozukaAlert("Menu di keranjang tidak ditemukan. Silakan pilih ulang ya!");
     return;
   }
 
@@ -488,12 +524,12 @@ function checkout() {
 async function konfirmasiPesanan() {
   if (!IS_ADMIN && typeof sesiPelangganAktif === "function" && !sesiPelangganAktif()) {
     tampilkanGerbangSesiPelanggan();
-    alert("Sesi sudah berakhir. Mulai sesi baru dulu sebelum mengirim pesanan.");
+    ozukaAlert("Sesi sudah berakhir. Mulai sesi baru dulu sebelum mengirim pesanan.");
     return;
   }
   if (!pendingOrderData || sedangMenyimpanOrder) return;
   if (!db) {
-    alert("Database belum tersambung. Pesanan belum dikirim. Coba lagi setelah koneksi tersedia.");
+    ozukaAlert("Database belum tersambung. Pesanan belum dikirim. Coba lagi setelah koneksi tersedia.");
     return;
   }
 
@@ -531,7 +567,7 @@ async function konfirmasiPesanan() {
     pendingOrderData = null;
   } catch (error) {
     console.error("Gagal menyimpan order ke Firebase:", error);
-    alert("Pesanan gagal dikirim. Keranjang kamu tetap tersimpan, silakan coba lagi.");
+    ozukaAlert("Pesanan gagal dikirim. Keranjang kamu tetap tersimpan, silakan coba lagi.");
     if (tombol) { tombol.disabled = false; tombol.textContent = "Konfirmasi & Kirim Pesanan"; }
   } finally {
     sedangMenyimpanOrder = false;
@@ -539,7 +575,7 @@ async function konfirmasiPesanan() {
 }
 async function cetakBluetooth() {
   if (Object.keys(cart).length === 0) {
-    alert("Pilih menu dulu yaa!");
+    ozukaAlert("Pilih menu dulu yaa!");
     return;
   }
   let nama = document.getElementById('nama').value || "Customer";
@@ -559,7 +595,7 @@ async function cetakBluetooth() {
   isi += `----------------\nTOTAL: Rp ${total.toLocaleString('id-ID')}\n----------------\nTerima Kasih!\n\n\n\n`;
   try {
     if (!navigator.bluetooth) {
-      alert("HP ini gak support Bluetooth Web. Coba buka di Chrome Android yaa.");
+      ozukaAlert("HP ini gak support Bluetooth Web. Coba buka di Chrome Android yaa.");
       return;
     }
     const device = await navigator.bluetooth.requestDevice({
@@ -577,7 +613,7 @@ async function cetakBluetooth() {
       if (charToUse) break;
     }
     if (!charToUse) {
-      alert("Printer ketemu tapi gak bisa ditulis.");
+      ozukaAlert("Printer ketemu tapi gak bisa ditulis.");
       return;
     }
     const encoder = new TextEncoder();
@@ -585,9 +621,9 @@ async function cetakBluetooth() {
     for (let i = 0; i < data.length; i += 20) {
       await charToUse.writeValueWithoutResponse(data.slice(i, i + 20));
     }
-    alert("Struk berhasil dikirim ke printer!");
+    ozukaAlert("Struk berhasil dikirim ke printer!");
   } catch (e) {
-    alert("Gagal / dibatalkan: " + e.message);
+    ozukaAlert("Gagal / dibatalkan: " + e.message);
   }
 }
 
@@ -648,7 +684,7 @@ function ubahHargaAdmin(namaMenu) {
   let input = document.getElementById('harga-' + m.id);
   let hargaBaru = parseInt(input.value);
   if (!hargaBaru || hargaBaru < 0) {
-    alert("Harga gak valid!");
+    ozukaAlert("Harga gak valid!");
     return;
   }
   m.harga = hargaBaru;
@@ -666,7 +702,7 @@ function ubahHargaAdmin(namaMenu) {
   render();
   tampilAdminPanel();
   tampilStok();
-  alert("Harga " + m.nama + " jadi Rp " + hargaBaru.toLocaleString('id-ID') + " ✅");
+  ozukaAlert("Harga " + m.nama + " jadi Rp " + hargaBaru.toLocaleString('id-ID') + " ✅");
 }
 
 if (IS_ADMIN) {
@@ -678,12 +714,12 @@ function tandaiSelesai(no) {
   const o = riwayatOrder.find(x => String(x.no) === String(no));
   if (!o) return;
   if (!db || !o.firebaseKey) {
-    alert("Order tidak terhubung ke Firebase, status belum bisa diperbarui.");
+    ozukaAlert("Order tidak terhubung ke Firebase, status belum bisa diperbarui.");
     return;
   }
   db.ref("orders/" + o.firebaseKey + "/status").set("Selesai")
     .then(() => { o.status = "Selesai"; renderRiwayat(); renderCustomerOrderStatus(); })
-    .catch(error => { console.error(error); alert("Gagal memperbarui status pesanan."); });
+    .catch(error => { console.error(error); ozukaAlert("Gagal memperbarui status pesanan."); });
 }
 
 function teksStatusSelesai(order) {
@@ -1002,9 +1038,9 @@ function printStruk(no) {
 
 async function cetakStrukOrderBluetooth(firebaseKey) {
   const o = riwayatOrder.find(x => x.firebaseKey === firebaseKey);
-  if (!o) { alert("Data pesanan tidak ditemukan."); return; }
+  if (!o) { ozukaAlert("Data pesanan tidak ditemukan."); return; }
   const items = Array.isArray(o.items) ? o.items : [];
-  if (!items.length) { alert("Detail item pesanan ini tidak tersedia."); return; }
+  if (!items.length) { ozukaAlert("Detail item pesanan ini tidak tersedia."); return; }
   const garis = "--------------------------------";
   const waktuStruk = o.timestamp ? new Date(o.timestamp).toLocaleDateString("id-ID") + " " + new Date(o.timestamp).toLocaleTimeString("id-ID", { hour12: false }) : (o.waktu || "-").replace(",", "");
   const noStruk = o.noStruk || String(Number(o.timestamp || Date.now()) % 1000000).padStart(6, "0");
@@ -1027,7 +1063,7 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
   isi += rataKiri + "No.Struk : " + noStruk + "\n\n";
   isi += rataTengah + "** Terima Kasih **\nBuka Setiap Hari\nPkl 08:00 - 20:00\n\n\n";
   try {
-    if (!navigator.bluetooth) { alert("HP ini tidak mendukung Bluetooth Web. Coba buka di Chrome Android."); return; }
+    if (!navigator.bluetooth) { ozukaAlert("HP ini tidak mendukung Bluetooth Web. Coba buka di Chrome Android."); return; }
     const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "0000ff00-0000-1000-8000-00805f9b34fb"] });
     const server = await device.gatt.connect();
     const services = await server.getPrimaryServices();
@@ -1037,15 +1073,15 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
       for (const ch of chars) { if (ch.properties.write || ch.properties.writeWithoutResponse) { charToUse = ch; break; } }
       if (charToUse) break;
     }
-    if (!charToUse) { alert("Printer terhubung, tetapi tidak ditemukan jalur cetak."); return; }
+    if (!charToUse) { ozukaAlert("Printer terhubung, tetapi tidak ditemukan jalur cetak."); return; }
     const data = new TextEncoder().encode(isi);
     for (let i = 0; i < data.length; i += 20) {
       const chunk = data.slice(i, i + 20);
       if (charToUse.properties.writeWithoutResponse) await charToUse.writeValueWithoutResponse(chunk);
       else await charToUse.writeValue(chunk);
     }
-    alert("Struk No. " + noStruk + " berhasil dikirim ke printer!");
-  } catch (e) { alert("Gagal mencetak / koneksi dibatalkan: " + e.message); }
+    ozukaAlert("Struk No. " + noStruk + " berhasil dikirim ke printer!");
+  } catch (e) { ozukaAlert("Gagal mencetak / koneksi dibatalkan: " + e.message); }
 }
 
 function clearOrders() {
@@ -1211,7 +1247,7 @@ function tutupPopupRiwayatSukses() {
 function hapusRiwayat() {
   if (!IS_ADMIN) return;
   if (!db) {
-    alert('Database belum tersambung. Riwayat belum dihapus.');
+    ozukaAlert('Database belum tersambung. Riwayat belum dihapus.');
     return;
   }
   const popup = document.getElementById('popupKonfirmasiHapusRiwayat');
@@ -1240,7 +1276,7 @@ async function konfirmasiHapusRiwayat() {
     tampilkanPopupRiwayatSukses();
   } catch (error) {
     console.error('Gagal menghapus riwayat Firebase:', error);
-    alert('Riwayat gagal dihapus. Coba lagi setelah koneksi tersedia.');
+    ozukaAlert('Riwayat gagal dihapus. Coba lagi setelah koneksi tersedia.');
   }
 }
 
@@ -1292,7 +1328,7 @@ function kirimPin() {
   if (pin === '778878') {
     window.location.href = window.location.pathname + '?oz-adm';
   } else if (pin !== '') {
-    alert('PIN salah! ❌');
+    ozukaAlert('PIN salah! ❌');
   }
 }
 
