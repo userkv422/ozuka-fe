@@ -29,8 +29,28 @@ firebase.initializeApp({
   appId: "1:199268087560:web:b2fc733d0fbc59a51bdebd"
 });
 
-// Pesan dengan payload notification ditampilkan otomatis oleh Firebase Messaging.
-// Tidak membuat notifikasi manual agar tidak mengubah perilaku notifikasi bawaan browser/Android.
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage(payload => {
+  const notification = payload.notification || {};
+  const data = payload.data || {};
+  const title = notification.title || "PESANAN BARU DITERIMA";
+  const body = notification.body || data.body || "Ada pesanan baru masuk ke OZUKA.";
+  const notificationTag = data.orderKey || payload.messageId ||
+    ("ozuka-order-" + Date.now());
+
+  return self.registration.showNotification(title, {
+    body: body,
+    icon: "./ozuka-admin-icon.svg",
+    badge: "./ozuka-admin-icon.svg",
+    tag: notificationTag,
+    renotify: true,
+    requireInteraction: true,
+    vibrate: [250, 120, 250, 120, 400],
+    timestamp: Date.now(),
+    data: { url: "./?oz-adm" }
+  });
+});
 
 self.addEventListener("install", event => { self.skipWaiting(); });
 self.addEventListener("activate", event => {
