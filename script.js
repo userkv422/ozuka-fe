@@ -1014,7 +1014,7 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
   const noStruk = o.noStruk || String(Number(o.timestamp || Date.now()) % 1000000).padStart(6, "0");
 
   // ESC/POS: rata tengah untuk seluruh isi struk.
-  let isi = "\x1B\x61\x01";
+  let isi = "\x1B\x61\x00";
   isi += "             OZUKA-FE\n";
   isi += "     Jln. Hos Cokroaminoto No. 73\n";
   isi += "      (Lantai 2 Local Barbershop)\n";
