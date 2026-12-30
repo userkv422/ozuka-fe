@@ -34,7 +34,7 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage(payload => {
   const notification = payload.notification || {};
   const data = payload.data || {};
-  const title = notification.title || data.title || "PESANAN BARU DITERIMA";
+  const title = "PESANAN BARU DITERIMA";
   const body = notification.body || data.body || "Ada pesanan baru masuk ke OZUKA.";
 
   // ID unik menjaga setiap pesanan tetap tampil sebagai notifikasi tersendiri.
