@@ -465,7 +465,7 @@ function checkout() {
   const timestamp = Date.now();
   const waktu = new Date(timestamp).toLocaleString("id-ID");
 
-  pendingOrderData = { meja, nama, catatan, items, total, status: "baru", waktu, timestamp };
+  pendingOrderData = { meja, nama, catatan, items, total, noStruk: String(Math.floor(100000 + Math.random() * 900000)), status: "baru", waktu, timestamp };
   const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const rows = items.map(item => {
     const option = item.gula !== "-" ? '<br><small>' + safe(item.gula) + ' · ' + safe(item.es) + '</small>' : "";
@@ -1006,21 +1006,38 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
   const items = Array.isArray(o.items) ? o.items : [];
   if (!items.length) { alert("Detail item pesanan ini tidak tersedia."); return; }
 
-  let isi = "        OZUKA-FE\n          Bandung\n";
-  isi += "--------------------------------\n";
-  isi += `Order #${o.no}\nNama: ${o.nama || "Customer"}\n${o.meja || "-"}\nWaktu: ${o.waktu || "-"}\n`;
-  isi += "--------------------------------\n";
+  const garis = "--------------------------------";
+  const waktuStruk = o.timestamp
+    ? new Date(o.timestamp).toLocaleDateString("id-ID") + " " +
+      new Date(o.timestamp).toLocaleTimeString("id-ID", { hour12: false })
+    : (o.waktu || "-").replace(",", "");
+  const noStruk = o.noStruk || String(Number(o.timestamp || Date.now()) % 1000000).padStart(6, "0");
+
+  let isi = "";
+  isi += "             OZUKA-FE\n";
+  isi += "     Jln. Hos Cokroaminoto No. 73\n";
+  isi += "      (Lantai 2 Local Barbershop)\n";
+  isi += "           Cianjur - 43214\n";
+  isi += garis + "\n";
+  isi += `Nama : ${o.nama || "Customer"}\n`;
+  isi += `${o.meja || "-"}\n`;
+  isi += `Waktu : ${waktuStruk}\n`;
+  isi += garis + "\n";
+
   for (const item of items) {
     const qty = Number(item.qty || 0);
     const harga = Number(item.harga || 0);
     isi += `${item.nama || "Menu"} x${qty}\n`;
     if (item.gula && item.gula !== "-") isi += `  ${item.gula} - ${item.es || "-"}\n`;
-    isi += `  Rp ${(harga * qty).toLocaleString("id-ID")}\n`;
+    isi += `Rp. ${(harga * qty).toLocaleString("en-US")}\n`;
   }
-  isi += "--------------------------------\n";
-  isi += `TOTAL: Rp ${Number(o.total || 0).toLocaleString("id-ID")}\n`;
-  if (o.catatan && o.catatan !== "-") isi += `Catatan: ${o.catatan}\n`;
-  isi += "--------------------------------\nTerima Kasih!\n\n\n\n";
+
+  isi += garis + "\n";
+  isi += `TOTAL : Rp. ${Number(o.total || 0).toLocaleString("en-US")}\n`;
+  isi += `No.Struk : ${noStruk}\n\n`;
+  isi += "       ** Terima Kasih **\n";
+  isi += "         Buka Setiap Hari\n";
+  isi += "          Pkl 08:00 - 20:00\n\n\n";
 
   try {
     if (!navigator.bluetooth) {
@@ -1048,7 +1065,7 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
       if (charToUse.properties.writeWithoutResponse) await charToUse.writeValueWithoutResponse(chunk);
       else await charToUse.writeValue(chunk);
     }
-    alert(`Struk Order #${o.no} berhasil dikirim ke printer!`);
+    alert(`Struk No. ${noStruk} berhasil dikirim ke printer!`);
   } catch (e) {
     alert("Gagal mencetak / koneksi dibatalkan: " + e.message);
   }
