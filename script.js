@@ -1013,7 +1013,8 @@ async function cetakStrukOrderBluetooth(firebaseKey) {
     : (o.waktu || "-").replace(",", "");
   const noStruk = o.noStruk || String(Number(o.timestamp || Date.now()) % 1000000).padStart(6, "0");
 
-  let isi = "";
+  // ESC/POS: rata tengah untuk seluruh isi struk.
+  let isi = "\x1B\x61\x01";
   isi += "             OZUKA-FE\n";
   isi += "     Jln. Hos Cokroaminoto No. 73\n";
   isi += "      (Lantai 2 Local Barbershop)\n";
